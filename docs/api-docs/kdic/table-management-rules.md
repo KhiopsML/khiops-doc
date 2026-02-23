@@ -6,8 +6,8 @@ We modify our `Customer` example by replacing the `sales` table with three table
 Root Dictionary Customer(customer_id)
 {
   Categorical customer_id;
+  Categorical name;
   Numerical age;
-  Categorical sex;
   Entity(Address) customerAddress; // 0-1 relationship
   Table(Sale) salesJanuary;        // 0-n relationship
   Table(Sale) salesFebruary;       // 0-n relationship
@@ -39,8 +39,8 @@ Extraction of an entity of a table at a given rank. If the rank is out of bounds
         Root Dictionary Customer(customer_id)
         {
           Categorical customer_id;
+          Categorical name;
           Numerical age;
-          Categorical sex;
           Entity(Address) customerAddress; // 0-1 relationship
           Table(Sale) salesJanuary;        // 0-n relationship
           Table(Sale) salesFebruary;       // 0-n relationship
@@ -100,8 +100,8 @@ empty.
         Root Dictionary Customer(customer_id)
         {
           Categorical customer_id;
+          Categorical name;
           Numerical age;
-          Categorical sex;
           Entity(Address) customerAddress; // 0-1 relationship
           Table(Sale) salesJanuary;        // 0-n relationship
           Table(Sale) salesFebruary;       // 0-n relationship
@@ -152,8 +152,8 @@ entity.
         Root Dictionary Customer(customer_id)
         {
           Categorical customer_id;
+          Categorical name;
           Numerical age;
-          Categorical sex;
           Entity(Address) customerAddress; // 0-1 relationship
           Table(Sale) salesJanuary;        // 0-n relationship
           Table(Sale) salesFebruary;       // 0-n relationship
@@ -207,8 +207,8 @@ and [`TableAt`](#tableat) rules at the first rank.
         Root Dictionary Customer(customer_id)
         {
           Categorical customer_id;
+          Categorical name;
           Numerical age;
-          Categorical sex;
           Entity(Address) customerAddress; // 0-1 relationship
           Table(Sale) salesJanuary;        // 0-n relationship
           Table(Sale) salesFebruary;       // 0-n relationship
@@ -271,8 +271,8 @@ Duplicate or missing entities are ignored, ensuring that the resulting table con
         Root Dictionary Customer(customer_id)
         {
           Categorical customer_id;
+          Categorical name;
           Numerical age;
-          Categorical sex;
           Entity(Address) customerAddress; // 0-1 relationship
           Table(Sale) salesJanuary;        // 0-n relationship
           Table(Sale) salesFebruary;       // 0-n relationship
@@ -323,8 +323,8 @@ operands.
         Root Dictionary Customer(customer_id)
         {
           Categorical customer_id;
+          Categorical name;
           Numerical age;
-          Categorical sex;
           Entity(Address) customerAddress; // 0-1 relationship
           Table(Sale) salesJanuary;        // 0-n relationship
           Table(Sale) salesFebruary;       // 0-n relationship
@@ -376,8 +376,8 @@ Intersection of a set of tables. The intersection table contains the entities th
         Root Dictionary Customer(customer_id)
         {
           Categorical customer_id;
+          Categorical name;
           Numerical age;
-          Categorical sex;
           Entity(Address) customerAddress; // 0-1 relationship
           Table(Sale) salesJanuary;        // 0-n relationship
           Table(Sale) salesFebruary;       // 0-n relationship
@@ -434,8 +434,8 @@ Difference between two tables. The difference table contains the entities that b
         Root Dictionary Customer(customer_id)
         {
           Categorical customer_id;
+          Categorical name;
           Numerical age;
-          Categorical sex;
           Entity(Address) customerAddress; // 0-1 relationship
           Table(Sale) salesJanuary;        // 0-n relationship
           Table(Sale) salesFebruary;       // 0-n relationship
