@@ -274,16 +274,66 @@ Edit the source discussion and its labels rather than editing the generated page
   becomes the answer.
 - Attached images and scripts may each be at most 100,000 bytes. A discussion
   with an oversized file is omitted and reported; scripts are never executed.
+- Imported image and Python script filenames include the discussion number,
+  preceding subsection title, and a number (for example `993-experiments-1.png`
+  and `993-experiments-1.py`). They can change when headings or attachment
+  order change.
+- Specify a language on fenced code blocks (for example `python` or `kdic`)
+  to enable syntax highlighting on the site.
+- Write answers in Markdown: supported formatting is kept in the generated
+  pages and rendered using the site's styles. Raw HTML is sanitized during
+  import.
+- Write math using `$...$` for inline formulas, or `$$...$$` or a `math`
+  fenced block for display formulas.
+- Plain web addresses in discussion text are made clickable during import.
 
 The discussion synchronization workflow runs weekly and can also be started
-manually from GitHub Actions. After its first manual run has verified access to
-the source discussions and pull-request creation, enable its weekly schedule
-by setting the repository Actions variable `DISCUSSION_SYNC_SCHEDULE_ENABLED`
-to `true`. It proposes changes in a pull request, including
-additions, changes, removals, discussions without a topic label and invalid
-discussions. Review the pull request before merging. An unchanged oversized-file
+manually:
+
+1. Open [Synchronize discussions in GitHub Actions](https://github.com/KhiopsML/khiops-doc/actions/workflows/sync-discussions.yml).
+2. Click **Run workflow**, select the default branch, and click **Run workflow**
+   to confirm.
+
+Manual runs do not require the weekly schedule to be enabled.
+After the first manual run has verified access to the source discussions and
+pull-request creation, enable the weekly schedule by setting the repository
+Actions variable `DISCUSSION_SYNC_SCHEDULE_ENABLED` to `true`. It proposes
+generated file additions, updates and removals in a pull request, along with
+discussions without a topic label and invalid discussions. Review the pull
+request before merging. An unchanged oversized-file
 warning that was already merged is repeated in the workflow summary rather
 than creating another identical pull request.
+
+To preview the proposed changes before merging, check out the synchronization
+pull request's branch and run `./local-build.sh --serve`. See
+[Local Development](#local-development) for prerequisites and Windows instructions.
+
+Alternatively, run the **Website** workflow manually on the pull request's
+branch with `deploy-gh-pages` disabled. Download and extract its `khiops-doc`
+artifact, then serve the extracted site directory and open
+http://127.0.0.1:8000/:
+
+```bash
+python -m http.server --bind 127.0.0.1 --directory PATH
+```
+
+Replace `PATH` with the extracted site directory. The synchronization workflow
+itself does not build a site artifact.
+
+#### Generating discussion pages locally
+
+To generate the changes locally instead, authenticate `gh` with access to
+`KhiopsML/khiops` and run from the repository root:
+
+```bash
+uv run --frozen python -m python.discussions.generate_discussions --report /tmp/discussion-report.md
+```
+
+Review the report and generated changes, preview them with
+`./local-build.sh --serve`, then submit the changes in a pull request.
+See [discussion synchronization](python/discussions/README.md#workflow) and
+[Local Development](#local-development) for details, prerequisites and Windows
+instructions.
 
 ### pre-commit
 
