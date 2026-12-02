@@ -272,7 +272,7 @@ To keep the notation compact, let $M$ be the number of instances, $J=\sum_k J_k$
 
 Here, the numbers of groups $K^u,K^p$ play the roles of $J_1,J_2$ in the previous coclustering model, while the counts $\phi_{ij}$ play the role of $N_{j_1j_2}$.
 
-#### Describing the Model: the Prior
+#### Describing the Model - the Prior
 
 $$
 \begin{aligned}
@@ -311,7 +311,7 @@ L(h) ={}&
 \end{aligned}
 $$
 
-#### Describing the Data Given the Model: the Likelihood
+#### Describing the Data Given the Model - the Likelihood
 
 $$
 \begin{aligned}
