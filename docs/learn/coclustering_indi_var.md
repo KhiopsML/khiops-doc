@@ -23,7 +23,7 @@ Instances × variables coclustering follows a similar intuition: **discover prof
 
 ## Describing and Exploring Together
 
-Exploratory analysis aims to understand the structure of a population without knowing in advance what we will find. The data consist of **instances**, the statistical units in a dataset — *customers, documents, objects, events, and so on* — described by numerical or categorical variables. Clustering brings similar instances together, while identifying profiles that are distinct enough to reveal and help interpret the structure of the data.
+Exploratory analysis aims to understand the structure of a population without knowing in advance what we will find. The data consist of **instances**, the statistical units in a dataset *(e.g. customers, documents, objects, events)* described by numerical or categorical variables. Clustering brings similar instances together, while identifying profiles that are distinct enough to reveal and help interpret the structure of the data.
 
 !!! info "What Makes This Approach Different"
     Instances × variables coclustering **explores the data while learning the language used to describe them**. The **instance groups** and the **variable parts** that characterize them are learned **jointly**. For a categorical variable, a part is a group of categorical values; for a numerical variable, it is an interval of values. These parts can be grouped together, even when they come from variables of different types.
@@ -93,7 +93,7 @@ Think of a **jigsaw puzzle**: the original variables are like large, preassemble
 
   <div style="flex:1;">
     <p style="margin:0;">
-      <strong>The null model</strong> — which retains no structure — is also a possible and informative outcome.
+      <strong>The null model</strong>, which retains no structure, is also a possible and informative outcome.
       When the data do not justify a more complex structure, optimization may select a model with a single part per variable, a single instance group, and a single group of variable parts. In other words, the method <strong>does not have to force profiles onto the data</strong>.
     </p>
   </div>
@@ -107,7 +107,7 @@ Think of a **jigsaw puzzle**: the original variables are like large, preassemble
 
 **Texts × words: the vocabulary is given; its groups are learned.** Each occurrence links a text to an already identified word. Texts are grouped according to their distributions over word groups, and vice versa: both groupings are learned jointly, but the words themselves are fixed.
 
-**Instances × variables: the vocabulary units are learned too.** Instances play the role of texts, and variable parts play the role of words. These descriptive units — numerical intervals or sets of categorical values — are themselves constructed jointly with the instance groups and the groups of variable parts.
+**Instances × variables: the vocabulary units are learned too.** Instances play the role of texts, and variable parts play the role of words. These descriptive units *(i.e. numerical intervals or sets of categorical values)* are themselves constructed jointly with the instance groups and the groups of variable parts.
 
 
 **The coclustering principle stays the same; building the vocabulary is now part of the same learning problem.**
@@ -201,7 +201,7 @@ The figure reuses the four parts from the previous example. Here, they form two 
 
 The counts break down the matrix totals at several levels:
 
-- **$\delta^u$ breaks down each row total across its instances**: here, each customer contributes two observations.
+- **$\delta^u$ breaks down each row total across its instances**: here, each customer contributes two observations, one for *age* and one for *contact channel*. 
 - **$\delta^p$ breaks down each column total across its parts**: in the close-up, the eight observations in column A are split into three for the numerical part and five for the categorical part.
 - **$\lambda_k$ gives the value counts for each categorical variable**: within the part containing *Web* and *App*, the five observations comprise three occurrences of *Web* and two of *App*.
 
@@ -226,7 +226,7 @@ Learning the vocabulary adds choices to the model description and information to
 
 **The prior follows the [parameter hierarchy](#hierarchie-parametres).** At each stage, choices compatible with the preceding choices are equally likely. Choosing among $q$ possibilities therefore costs $\log q$.
 
-The [coclustering mechanisms][coclustering-critere] carry over to the two axes: instances and variable parts. Three additional types of choices are introduced:
+The [coclustering criterion][coclustering-critere] carry over to the two axes: instances and variable parts. Three additional types of choices are introduced:
 
 - **The number of parts $J_k$.** It is chosen from $1,\ldots,|V_k|$ for a categorical variable with domain $V_k$, or from $1,\ldots,N$ for a numerical variable, where $N$ is the total number of observations. These choices are equally likely: the cost, respectively $\log|V_k|$ or $\log N$, is the same for every allowed number of parts.
 
@@ -238,7 +238,7 @@ The [coclustering mechanisms][coclustering-critere] carry over to the two axes: 
     \log\binom{n+r-1}{r-1}.
     $$
 
-In the *Web/App* part of our example, there are **six possible count vectors** for the five observations, from $(0,5)$ to $(5,0)$. Describing the observed counts — three *Web* and two *App* — therefore costs $\log 6$.
+In the *Web/App* part of our example, there are **six possible count vectors** for the five observations, from $(0,5)$ to $(5,0)$. Describing the observed counts (three *Web* and two *App*) therefore costs $\log 6$.
 
 For numerical variables, **no separate choice of boundaries is introduced**: the intervals are determined by the counts $\delta^p$ and the rank order.
 
@@ -272,7 +272,7 @@ To keep the notation compact, let $M$ be the number of instances, $J=\sum_k J_k$
 
 Here, the numbers of groups $K^u,K^p$ play the roles of $J_1,J_2$ in the previous coclustering model, while the counts $\phi_{ij}$ play the role of $N_{j_1j_2}$.
 
-#### Describing the Model — the Prior:
+#### Describing the Model: the Prior
 
 $$
 \begin{aligned}
@@ -311,7 +311,7 @@ L(h) ={}&
 \end{aligned}
 $$
 
-#### Describing the Data Given the Model — the Likelihood:
+#### Describing the Data Given the Model: the Likelihood
 
 $$
 \begin{aligned}
@@ -355,9 +355,9 @@ These expressions apply to models compatible with the data. In the count allocat
 
 **When variable parts are fixed, we recover the coclustering problem introduced earlier: each observation links an instance to a part.** The algorithm therefore reuses the [MODL coclustering optimizer][coclustering-algorithme], while exploring different ways to build this vocabulary.
 
-**A — Explore starting vocabularies.** Variables are initially partitioned at several levels of granularity, as illustrated by the two starting vocabularies for *Age* and *Channel*. For each, the optimization algorithm searches for groups of instances and groups of variable parts. The resulting models are then compared using the **full criterion**, which also accounts for the cost of defining the vocabulary. The best candidate provides the starting point for the next stage of the search.
+**A) Explore starting vocabularies.** Variables are initially partitioned at several levels of granularity, as illustrated by the two starting vocabularies for *Age* and *Channel*. For each, the optimization algorithm searches for groups of instances and groups of variable parts. The resulting models are then compared using the **full criterion**, which also accounts for the cost of defining the vocabulary. The best candidate provides the starting point for the next stage of the search.
 
-**B — Adjust parts and groups.** The initial vocabulary can still change. The figure illustrates two local operations: moving a categorical value between parts of the same variable, or moving an entire part between groups of parts. In the latter case, the part’s content remains unchanged. Parts or groups can also be merged, and instance groups can change as well. **A change is accepted when it lowers the full criterion.**
+**B) Adjust parts and groups.** The initial vocabulary can still change. The figure illustrates two local operations: moving a categorical value between parts of the same variable, or moving an entire part between groups of parts. In the latter case, the part’s content remains unchanged. Parts or groups can also be merged, and instance groups can change as well. **A change is accepted when it lowers the full criterion.**
 
 These adjustments continue as long as a tested operation improves the model. **The vocabulary and the groups are thus optimized jointly**, using the same criterion. This optimization algorithm remains heuristic: it aims to find a good solution, without guaranteeing a global optimum.
 
@@ -379,7 +379,7 @@ These adjustments continue as long as a tested operation improves the model. **T
 
 
 
-[^article]: A. Bouchareb, M. Boullé, F. Clérot, C. Hue et F. Rossi. *Fully Automated Co-clustering of Mixed Data Using a Maximum A Posteriori Approach*. Article fourni pour cette rédaction.
+[^article]: A. Bouchareb, M. Boullé, F. Clérot, C. Hue et F. Rossi. *Fully Automated Co-clustering of Mixed Data Using a Maximum A Posteriori Approach*. under review.
 
 [coclustering-applications]: coclustering.md#a-wide-range-of-applications
 [coclustering-parametres]: coclustering.md#model-parameters
