@@ -23,7 +23,7 @@ For further details, refer to [README][readme] and [WHATSNEW][whatsnew].
 
     [:material-download: Download for Windows](https://github.com/KhiopsML/khiops/releases/download/{{ KHIOPS_VERSION }}/khiops-{{ KHIOPS_VERSION }}-setup.exe){ .md-button .md-button--primary }
 
-=== "Ubuntu / Debian (ARM and x86)"
+=== "Ubuntu (ARM and x86) / Debian (x86)"
     Installing the Khiops desktop application involves two packages:
 
     - `khiops-core`: This is a lightweight package without a GUI, documentation, or samples. It is intended for advanced settings, servers, and Docker images.
@@ -37,12 +37,13 @@ For further details, refer to [README][readme] and [WHATSNEW][whatsnew].
     sudo apt-get update -y && sudo apt-get install wget -y && \
     source /etc/os-release && \
     ARCH=$(dpkg --print-architecture) && \
-    TEMP_DEB_CORE="$(mktemp).deb" && \
-    TEMP_DEB_KHIOPS="$(mktemp).deb" && \
+    TEMP_DEB_CORE="$(mktemp --suffix=.deb)" && \
+    TEMP_DEB_KHIOPS="$(mktemp --suffix=.deb)" && \
     wget -O "$TEMP_DEB_CORE" "https://github.com/KhiopsML/khiops/releases/download/{{ KHIOPS_VERSION }}/khiops-core-openmpi_{{ KHIOPS_VERSION }}-1-${VERSION_CODENAME}.${ARCH}.deb" && \
     wget -O "$TEMP_DEB_KHIOPS" "https://github.com/KhiopsML/khiops/releases/download/{{ KHIOPS_VERSION }}/khiops_{{ KHIOPS_VERSION }}-1-${VERSION_CODENAME}.${ARCH}.deb" && \
+    chmod a+r "$TEMP_DEB_CORE" "$TEMP_DEB_KHIOPS" && \
     sudo apt-get install -y "$TEMP_DEB_CORE" "$TEMP_DEB_KHIOPS" && \
-    rm -f $TEMP_DEB_CORE $TEMP_DEB_KHIOPS
+    rm -f "$TEMP_DEB_CORE" "$TEMP_DEB_KHIOPS"
     ```
 
     If you need the Khiops samples, you can download them from
@@ -69,12 +70,12 @@ For further details, refer to [README][readme] and [WHATSNEW][whatsnew].
     ``` sh
     sudo yum update -y && sudo yum install wget python3-pip -y && \
     CENTOS_VERSION=$(rpm -E %{rhel}) && \
-    TEMP_RPM="$(mktemp).rpm" && \
-    TEMP_RPM_KHIOPS="$(mktemp).rpm" && \
+    TEMP_RPM="$(mktemp --suffix=.rpm)" && \
+    TEMP_RPM_KHIOPS="$(mktemp --suffix=.rpm)" && \
     wget -O "$TEMP_RPM" "https://github.com/KhiopsML/khiops/releases/download/{{ KHIOPS_VERSION }}/khiops-core-openmpi-{{ ROCKY_KHIOPS_VERSION }}-1.el${CENTOS_VERSION}.x86_64.rpm" && \
     wget -O "$TEMP_RPM_KHIOPS" "https://github.com/KhiopsML/khiops/releases/download/{{ KHIOPS_VERSION }}/khiops-{{ ROCKY_KHIOPS_VERSION }}-1.el${CENTOS_VERSION}.x86_64.rpm" && \
     sudo yum install "$TEMP_RPM" "$TEMP_RPM_KHIOPS" -y && \
-    rm -f $TEMP_RPM $TEMP_RPM_KHIOPS
+    rm -f "$TEMP_RPM" "$TEMP_RPM_KHIOPS"
     ```
 
     If you need the Khiops samples, you can download them from
