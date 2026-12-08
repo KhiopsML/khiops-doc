@@ -1,12 +1,12 @@
 # Redirecting Khiops Output to Standard Streams
 
-When Khiops runs in batch mode, its command trace, log messages, and progression messages can be written to standard output or standard error instead of separate files. This is useful when Khiops is launched from a script, a container, or another application that collects process output.
+When Khiops runs in batch mode, it can write its command trace, log messages, and progression messages to standard output or standard error instead of to separate files. This is useful when you launch Khiops from a script, a container, or another application that captures process output.
 
 The `-e`, `-p`, `-o`, and `-O` options accept an output path:
 - `-e` writes log messages;
-- `-p` writes progression messages;
-- `-o` writes the commands recorded while the scenario is replayed;
-- `-O` does the same as `-o`, but without replaying the commands.
+- `-p` stores the latest progression messages;
+- `-o` records user interactions in the command file;
+- `-O` records user interactions without replaying commands.
 
 ## Send output to standard output
 
@@ -16,11 +16,11 @@ The following command replays `scenario.prm` in batch mode and sends logs, progr
 khiops -b -i scenario.prm -e /dev/stdout -p /dev/stdout -o /dev/stdout
 ```
 
-When output is redirected to a standard stream, Khiops prefixes each line with the stream that produced it:
+When output is redirected to a standard stream, Khiops prefixes each line with a label identifying its type:
 
 - `Khiops.log` identifies log messages redirected with `-e`;
 - `Khiops.progression` identifies progression messages redirected with `-p`;
-- `Khiops.command` identifies the command trace redirected with `-o` or `-O`.
+- `Khiops.command` identifies recorded commands redirected with `-o` or `-O`.
 
 For example:
 
@@ -35,7 +35,7 @@ Khiops.progression	2026-07-03 16:56:27	Completed task	1	Database basic stats	Ini
 Khiops.progression	2026-07-03 16:56:27	progression_stop
 ```
 
-On Unix-like systems, use `/dev/stderr` to send all three output streams to standard error:
+Use `/dev/stderr` to send all three output streams to standard error:
 
 ```bash
 khiops -b -i scenario.prm -e /dev/stderr -p /dev/stderr -o /dev/stderr
