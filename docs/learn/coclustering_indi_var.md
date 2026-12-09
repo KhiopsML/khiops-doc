@@ -230,7 +230,7 @@ The [coclustering criterion][coclustering-critere] carry over to the two axes: i
 
 - **The number of parts $J_k$.** It is chosen from $1,\ldots,|V_k|$ for a categorical variable with domain $V_k$, or from $1,\ldots,N$ for a numerical variable, where $N$ is the total number of observations. These choices are equally likely: the cost, respectively $\log|V_k|$ or $\log N$, is the same for every allowed number of parts.
 
-- **The composition of categorical parts.** Choosing the partition $\mathcal P_k$ costs $\log B(|V_k|,J_k)$. The function $B(a,b)$ counts the partitions of $a$ elements into at most $b$ nonempty classes, following the [convention used in the previous coclustering model][coclustering-critere].
+- **The composition of categorical parts.** Choosing the partition $\mathcal P_k$ costs $\log B(|V_k|,J_k)$. The function $B(a,b)$ counts the partitions of $a$ elements into at most $b$ nonempty classes, following the convention used in the previous coclustering model.
 
 - **Value counts within parts.** For a categorical part containing $n$ observations and $r$ categorical values, the corresponding components of $\lambda_k$ specify the counts of these $r$ values, which sum to $n$. The cost is:
 
@@ -245,7 +245,7 @@ For numerical variables, **no separate choice of boundaries is introduced**: the
 
 ### The Likelihood
 
-The terms from the [previous coclustering model][coclustering-critere] describe the assignment of observations to coclusters, instances, and parts. **We still need to specify the categorical value or numerical rank of each observation within its part.**
+The terms from the previous coclustering model describe the assignment of observations to coclusters, instances, and parts. **We still need to specify the categorical value or numerical rank of each observation within its part.**
 
 **For a categorical part**, the value counts are already fixed by $\lambda_k$. We must now specify **which observations correspond to each value**. For a part $V_{k,t}$ containing $n$ observations, with $n_v$ occurrences of each value $v$, the cost is:
 
