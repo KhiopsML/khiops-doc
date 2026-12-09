@@ -1,22 +1,28 @@
 # Redirecting Khiops Output to Standard Streams
 
-When Khiops runs in batch mode, its command trace, log messages, and progression messages can be written to standard output or standard error instead of separate files. This is useful when Khiops is launched from a script, a container, or another application that collects process output.
+When Khiops runs in batch mode, it can write its command trace, log messages, and progression messages to standard output or standard error instead of to separate files. This is useful when you launch Khiops from a script, a container, or another application that captures process output.
 
-The `-e`, `-t`, and `-o` options accept an output path:
-
+The `-e`, `-p`, `-o`, and `-O` options accept an output path:
 - `-e` writes log messages;
-- `-t` writes progression messages;
-- `-o` writes the commands recorded while the scenario is replayed.
+- `-p` stores the latest progression messages;
+- `-o` records user interactions in the command file;
+- `-O` records user interactions without replaying commands.
 
-## Unix-like systems
+## Send output to standard output
 
-Use `/dev/stdout` to send an output stream to standard output:
+The following command replays `scenario.prm` in batch mode and sends logs, progression messages, and the command trace to standard output:
 
 ```bash
-khiops -b -i scenario.prm -e /dev/stdout -t /dev/stdout -o /dev/stdout
+khiops -b -i scenario.prm -e /dev/stdout -p /dev/stdout -o /dev/stdout
 ```
 
-This command replays `scenario.prm` in batch mode and sends all three output streams to standard output. The output contains entries from the command, log, and progression streams, for example:
+When output is redirected to a standard stream, Khiops prefixes each line with a label identifying its type:
+
+- `Khiops.log` identifies log messages redirected with `-e`;
+- `Khiops.progression` identifies progression messages redirected with `-p`;
+- `Khiops.command` identifies recorded commands redirected with `-o` or `-O`.
+
+For example:
 
 ```text
 Khiops.command	// 2026-07-03 16:56:26
@@ -29,31 +35,18 @@ Khiops.progression	2026-07-03 16:56:27	Completed task	1	Database basic stats	Ini
 Khiops.progression	2026-07-03 16:56:27	progression_stop
 ```
 
-When the output is redirected to a standard stream, Khiops prefixes each line with the stream that produced it:
-
-- `Khiops.command` identifies the command trace redirected with `-o`;
-- `Khiops.log` identifies the log messages redirected with `-e`;
-- `Khiops.progression` identifies the progression messages redirected with `-t`.
-
-To send the output to standard error instead, use `/dev/stderr`:
+Use `/dev/stderr` to send all three output streams to standard error:
 
 ```bash
-khiops -b -i scenario.prm -e /dev/stderr -t /dev/stderr -o /dev/stderr
+khiops -b -i scenario.prm -e /dev/stderr -p /dev/stderr -o /dev/stderr
 ```
 
-Each option can also be directed to a different stream. For example, the following command keeps logs on standard error while leaving the command trace and progression messages on standard output:
+Each option can also be directed independently. For example, this command sends logs to standard error while keeping progression messages and the command trace on standard output:
 
 ```bash
-khiops -b -i scenario.prm \
-	-e /dev/stderr \
-	-t /dev/stdout \
-	-o /dev/stdout
+khiops -b -i scenario.prm -e /dev/stderr -p /dev/stdout -o /dev/stdout
 ```
 
-## Windows
+!!! note "Windows"
 
-On Windows, use the `CON` device to send the output to the console:
-
-```bat
-khiops -b -i scenario.prm -e CON -t CON -o CON
-```
+    Khiops also recognizes `/dev/stdout` and `/dev/stderr` as aliases for the process standard streams, and they follow standard output and standard error redirections.
