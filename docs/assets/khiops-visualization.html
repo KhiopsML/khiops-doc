@@ -1,72 +1,28 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Khiops-visualilzation demo</title>
-        <style>
-            html,
-            body {
-                margin: 0;
-                padding: 0;
-                height: 100%;
-                width: 100%;
-            }
-            [hidden] {
-                display: none !important;
-            }
-        </style>
-    </head>
-    <body>
-        <khiops-visualization id="kv1" style="width : 100px"></khiops-visualization>
-        <khiops-covisualization id="kc1" hidden></khiops-covisualization>
-        <div id="visu-error" role="alert"></div>
-        <script src="https://unpkg.com/khiops-visualization/khiops-webcomponents.bundle.js"
-            onerror="document.getElementById('visu-error').textContent = 'Unable to load Khiops Visualization.'; console.error('Unable to load Khiops Visualization.');"></script>
-        <script>
-            document.addEventListener("DOMContentLoaded", function () {
-                const visualization = document.getElementById('kv1');
-                const covisualization = document.getElementById('kc1');
-                let ready = false;
+<body>
+    <div id="visu-error" role="alert"></div>
+    <script src="https://unpkg.com/khiops-visualization@11.14.6/khiops-webcomponents.bundle.js"
+        onerror="document.getElementById('visu-error').textContent = 'Unable to load Khiops Visualization.';"></script>
+    <script>
+        let component;
 
-                function announceReady() {
-                    window.parent.postMessage({ type: 'khiops-visu-ready' }, window.location.origin);
-                }
+        function announceReady() {
+            window.parent.postMessage({ type: 'khiops-visu-ready' }, window.location.origin);
+        }
 
-                window.addEventListener("message", (e) => {
-                    if (e.origin === window.location.origin && e.source === window.parent) {
-                        if (e.data?.type === 'khiops-visu-init') {
-                            if (ready) announceReady();
-                            return;
-                        }
+        window.addEventListener('message', (e) => {
+            if (e.origin !== window.location.origin || e.source !== window.parent) return;
+            if (e.data?.type === 'khiops-visu-init') return announceReady();
 
-                        const isCoclustering = e.data?.tool === 'Khiops Coclustering';
-                        const component = isCoclustering ? covisualization : visualization;
+            // Recreate the component for each dataset so no state is shared between tools
+            component?.remove();
+            component = document.createElement(
+                e.data?.tool === 'Khiops Coclustering' ? 'khiops-covisualization' : 'khiops-visualization'
+            );
+            document.body.prepend(component);
+            component.setDatas(e.data);
+        });
 
-                        visualization.hidden = isCoclustering;
-                        covisualization.hidden = !isCoclustering;
-                        component.clean();
-                        component.setDatas(e.data);
-                    }
-                },
-                false);
-
-                Promise.all([
-                    customElements.whenDefined('khiops-visualization'),
-                    customElements.whenDefined('khiops-covisualization')
-                ]).then(() => {
-                    if ([visualization, covisualization].some(component =>
-                        typeof component.clean !== 'function' || typeof component.setDatas !== 'function'
-                    )) {
-                        throw new Error('Khiops Visualization components did not initialize.');
-                    }
-                    ready = true;
-                    announceReady();
-                }).catch((error) => {
-                    document.getElementById('visu-error').textContent = error.message;
-                    console.error(error);
-                });
-            });
-        </script>
-    </body>
-</html>
+        // The bundle is loaded synchronously above, so the elements are already defined
+        announceReady();
+    </script>
+</body>
