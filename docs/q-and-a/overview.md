@@ -44,3 +44,4 @@ The questions and answers are imported from [Khiops Discussions on GitHub](https
 - [Can users disable Khiops’ memory requirement checks?](scalability.md#discussion-934)
 - [How to efficiently train and deploy a model on a huge, imbalanced database?](scalability.md#discussion-1006)
 - [Elephant instances in multi\-table databases](scalability.md#discussion-1104)
+- [How to Scale Feature Engineering for Multi\-Table Data with Massive Log Tables](scalability.md#discussion-1242)

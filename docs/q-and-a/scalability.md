@@ -362,3 +362,63 @@ To reduce the occurrence or impact of elephant instances consider:
 - Use approximate algorithms (HyperLogLog, Count-Min Sketch) for large-cardinality or heavy-hitter estimates.
 
 *Source: [discussion #1104](https://github.com/orgs/KhiopsML/discussions/1104)*
+
+## How to Scale Feature Engineering for Multi\-Table Data with Massive Log Tables { #discussion-1242 }
+
+### How to Scale Feature Engineering for Multi-Table Data with Massive Log Tables
+
+#### Context
+
+In a multi-table database, Khiops can automatically construct features from secondary tables by applying construction rules to their variables. This is a powerful way to discover useful patterns in detailed event, transaction, or activity logs. Even a reasonably sized training sample can be challenging when each main instance is linked to a very large number of logs: the total log volume and a wide feature search can make exploration expensive.
+
+For example, consider a training sample of **10,000 customers**, each with **100,000 log records** on average. The sample contains **1 billion log records**, a manageable number of main instances, but an exceptionally large secondary table. The following table illustrates how the scale grows as the number of generated features increases. It assumes, for illustration, that the amount of log-feature computation is proportional to the number of logs times the number of features, and estimates output size at 8 bytes per value.
+Each feature is computed for each customer by processing that customer's logs. Thus, with 10,000 customers, 100,000 logs per customer, and 1,000 features, the work involves about **1 trillion log-feature contributions** (10,000 × 100,000 × 1,000).
+
+| Generated features | Approximate log-feature contributions | Approximate output size for 10,000 customers |
+| ------------------: | ------------------------------------: | -------------------------------------------: |
+| 100                 | 100 billion                           | 1 million values (about 8 MB)                |
+| 1,000               | 1 trillion                            | 10 million values (about 80 MB)              |
+| 10,000              | 10 trillion                           | 100 million values (about 800 MB)            |
+| 100,000             | 100 trillion                          | 1 billion values (about 8 GB)                |
+
+These are rough estimates, not runtime predictions; actual computation depends on the data and construction rules. Output sizes exclude storage overhead.
+
+For example, in a reported case using **Khiops 11**, a training sample of about **8,000 instances** linked to **258 million secondary records** took about **2.5 hours** for data preparation with **1,000 constructed variables**, and **12 hours** with **10,000**, even on a powerful multicore machine. Khiops is highly optimized, but processing hundreds of millions of records to prepare many features still requires substantial computation time.
+
+#### Answer
+
+##### A staged exploration methodology
+
+1. **Start with basic summaries.** Begin with simple construction rules such as count, mean, minimum, maximum, mode, mode count, and count distincts. Exclude the `TableSelection` rule for this first pass. This gives an initial view of the data with relatively few constructed features, typically fewer than 100 per secondary variable. Use the results to identify which secondary variables appear relevant and deserve further exploration.
+
+2. **Expand the feature space gradually.** Once you have selected promising variables, explore the broader set of construction rules in increasing steps: for example, around **100**, then **1,000**, then **10,000** construction rules. Each step can reveal additional patterns, but may require up to roughly **10 times** the computation of the previous step. Review the results at every stage and stop when the additional insight no longer justifies the extra cost. Do not treat 100,000 constructed features as a target: for data with many logs per main instance, the process may become impractical well before that point.
+
+##### Ways to reduce the log volume
+
+Use an ETL/cloud tool or Khiops to select or sample logs. Choose an approach that preserves the information relevant to your modeling objective. You can combine these strategies as needed.
+
+1. **Select a subset of logs.** For example, keep only the most recent logs when recent behavior is most predictive. Define the time window using the prediction date or scoring time so that future information does not leak into the features.
+
+2. **Sample the logs.** A sample can reduce the number of records to process while retaining a view of their overall distribution. Check that the sampling scheme preserves important groups, rare events, and time patterns; a uniform random sample may under-represent rare or recent activity.
+
+3. **Summarize logs before feature engineering.** Pre-aggregate records into time windows, for example, one row per customer and **10-minute window**, and compute basic statistics for each secondary variable. Khiops can then explore features from a much smaller table. Choose the window size and summaries to match the business question; aggregation loses detail within each window.
+
+4. **Use a hybrid strategy.** For example:
+   - Keep nearly all recent logs and progressively fewer older logs, using an exponential decay in the sampling rate.
+   - Summarize older history into time windows and sample recent logs, where individual events may matter more.
+   - Combine a recent-log selection with basic summaries of the full history.
+
+For very large log tables, write the filtered or sampled logs to an extract before feature engineering. This can save substantial reading time compared with filtering or sampling the full source table on the fly through a Khiops dictionary.
+
+##### Practical rule of thumb
+
+Use a small, fast first pass to understand the logs and narrow the variables. Increase the number of construction rules only while the results remain useful and computation is manageable. If the number of logs per main instance is very high, reduce or summarize the logs before attempting a broad feature search. Validate that any selection, sampling, or aggregation still represents the information available at the time the model will be used.
+
+##### Related Khiops documentation
+
+- [Feature engineering](https://khiops.org/ui-docs/khiops/#feature-engineering)
+- [Variable construction parameters](https://khiops.org/ui-docs/khiops/#variable-construction-parameters)
+- [Sampling](https://khiops.org/ui-docs/khiops/#sampling)
+- [Selection](https://khiops.org/ui-docs/khiops/#selection)
+
+*Source: [discussion #1242](https://github.com/orgs/KhiopsML/discussions/1242)*
