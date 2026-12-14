@@ -170,6 +170,15 @@ def toml_str(s):
     return json.dumps(s, ensure_ascii=False)
 
 
+def toml_key(key):
+    """Render a TOML key, quoting it only when bare keys are not valid"""
+    if key and all(
+        char.isascii() and (char.isalnum() or char in "_-") for char in key
+    ):
+        return key
+    return toml_str(key)
+
+
 def render_value(value, indent=""):
     """Render a Python value in the TOML format according to its type"""
     if isinstance(value, bool):
@@ -199,14 +208,52 @@ def render_array(items, indent, unit="  "):
 
 def render_inline_table(d, indent):
     """Render Python dictionary as a sequence of TOML key-value pairs"""
-    parts = [f"{toml_str(k)} = {render_value(v, indent)}" for k, v in d.items()]
+    if not d:
+        return "{}"
+    parts = [f"{toml_key(k)} = {render_value(v, indent)}" for k, v in d.items()]
     return "{ " + ", ".join(parts) + " }"
+
+
+def render_table(table, path, lines, array_table=False):
+    """Render a TOML table, using nested tables for dictionary values"""
+    if path:
+        if lines and lines[-1]:
+            lines.append("")
+        opening, closing = ("[[", "]]") if array_table else ("[", "]")
+        header = ".".join(toml_key(key) for key in path)
+        lines.append(f"{opening}{header}{closing}")
+
+    for key, value in table.items():
+        if isinstance(value, dict) and value:
+            continue
+        is_table_array = (
+            isinstance(value, list)
+            and value
+            and all(isinstance(item, dict) for item in value)
+            and not (not path and key == "nav")
+        )
+        if is_table_array:
+            continue
+        lines.append(f"{toml_key(key)} = {render_value(value)}")
+
+    for key, value in table.items():
+        if isinstance(value, dict) and value:
+            render_table(value, (*path, key), lines)
+        elif (
+            isinstance(value, list)
+            and value
+            and all(isinstance(item, dict) for item in value)
+            and not (not path and key == "nav")
+        ):
+            for item in value:
+                render_table(item, (*path, key), lines, array_table=True)
 
 
 def dumps(doc):
     """Serialise a top-level dict (parsed TOML document) back to TOML text"""
-    lines = [f"{toml_str(key)} = {render_value(value)}" for key, value in doc.items()]
-    return "\n".join(lines) + "\n"
+    lines = []
+    render_table(doc, (), lines)
+    return "\n".join(lines).rstrip() + "\n"
 
 
 # ----------------------------------------------------------------------

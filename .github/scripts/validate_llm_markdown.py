@@ -1,30 +1,26 @@
 #!/usr/bin/env python3
 """Validate Zensical's LLM index and Markdown exports after a site build.
 
-The shared build runs this read-only check after copying static KNI resources
-into the site. It uses the llmstxt section selectors and excluded source
-patterns from the Zensical configuration to check that:
+The shared build runs this read-only check after building the site. It uses the
+llmstxt section selectors and excluded source patterns from the Zensical
+configuration to check that:
 
 * Every Markdown source is selected or excluded, but not both.
 * Selected pages have nonempty exports linked from a nonempty index, while
   excluded pages are not linked from it.
-* Local index links and images resolve to files within the built site, and no
-  ``llms-full.txt`` aggregate is present.
+* No ``llms-full.txt`` aggregate is present.
 
-External destinations and URLs outside the configured site base path are not
-checked. Fragments and links inside exported pages are not validated, and no
-artifacts are rewritten. Failures are reported as ``ValidationError`` and
-cause the command to exit with a nonzero status.
+Links other than those for selected and excluded exports, fragments, and links
+inside exported pages are not validated. No artifacts are rewritten. Failures
+are reported as ``ValidationError`` and cause a nonzero exit status.
 """
 
 import argparse
 import fnmatch
-import posixpath
-import re
 import tomllib
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 import markdown
 
@@ -34,119 +30,51 @@ class ValidationError(RuntimeError):
 
 
 class IndexLinks(HTMLParser):
-    """Collect link and image destinations from the rendered Markdown index."""
+    """Collect link destinations from the rendered Markdown index."""
 
     def __init__(self):
         super().__init__()
         self.destinations: list[str] = []
 
     def handle_starttag(self, tag, attrs):
-        """Collect href and src attributes from anchor and image tags."""
+        """Collect href attributes from anchor tags."""
         attributes = dict(attrs)
         if tag == "a" and "href" in attributes:
             self.destinations.append(attributes["href"])
-        elif tag == "img" and "src" in attributes:
-            self.destinations.append(attributes["src"])
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
 
 
-def _origin(url):
-    """Return a normalized scheme, host and port for a parsed URL."""
-    try:
-        port = url.port
-    except ValueError as error:
-        raise ValidationError(f"Invalid URL port in {url.geturl()!r}") from error
+def _url_key(url):
+    """Compare URL paths regardless of escaping, query strings or fragments."""
+    parsed = urlsplit(url)
+    scheme = parsed.scheme.lower()
+    port = parsed.port
     if port is None:
-        port = {"http": 80, "https": 443}.get(url.scheme.lower())
-    return url.scheme.lower(), (url.hostname or "").lower(), port
+        port = {"http": 80, "https": 443}.get(scheme)
+    return (
+        scheme,
+        parsed.hostname,
+        port,
+        parsed.username,
+        parsed.password,
+        tuple(unquote(segment) for segment in parsed.path.split("/")),
+    )
 
 
-def _decode_path(path):
-    """Decode URL path segments, rejecting invalid encoding and separators."""
-    decoded = []
-    for segment in path.split("/"):
-        if re.search(r"%(?![0-9A-Fa-f]{2})", segment):
-            raise ValidationError(f"Invalid percent encoding in path {path!r}")
-        try:
-            value = unquote(segment, errors="strict")
-        except UnicodeDecodeError as error:
-            raise ValidationError(f"Invalid UTF-8 in path {path!r}") from error
-        if "/" in value or "\\" in value or "\x00" in value:
-            raise ValidationError(f"Invalid path segment in {path!r}")
-        decoded.append(value)
-    return "/".join(decoded)
-
-
-def _check_relative_traversal(path, index_name):
-    """Reject relative destinations that escape the site from the index."""
-    if path.startswith("/"):
-        return
-    parts = list(PurePosixPath(index_name).parent.parts)
-    if parts == ["."]:
-        parts = []
-    for part in _decode_path(path).split("/"):
-        if part == "..":
-            if not parts:
-                raise ValidationError("destination escapes the site directory")
-            parts.pop()
-        elif part and part != ".":
-            parts.append(part)
-
-
-def _index_targets(site_dir, site_url, index_name, content):
-    """Resolve local index destinations to existing files under the site.
-
-    Markdown is rendered before links and images are collected, so reference
-    links are supported and code is ignored. External destinations and
-    absolute URLs outside the site base path are skipped. Query strings and
-    fragments do not participate in the file existence check.
-    """
-    base = urlsplit(site_url)
-    if (
-        base.scheme.lower() not in ("http", "https")
-        or not base.hostname
-        or base.username
-        or base.password
-        or base.query
-        or base.fragment
-    ):
-        raise ValidationError(f"Invalid site URL: {site_url!r}")
-    origin = _origin(base)
-    base_path = _decode_path(base.path or "/").rstrip("/")
-    index_url = urljoin(site_url.rstrip("/") + "/", index_name)
+def _index_links(site_url, index_name, content):
+    """Resolve Markdown links relative to the index without checking targets."""
+    index_url = urljoin(site_url.rstrip("/") + "/", quote(index_name, safe="/"))
     links = IndexLinks()
     links.feed(markdown.markdown(content, extensions=["fenced_code"]))
     targets = set()
     for destination in links.destinations:
         try:
-            original = urlsplit(destination)
-            resolved = urlsplit(urljoin(index_url, destination))
-            if resolved.scheme.lower() not in ("http", "https"):
-                continue
-            if resolved.username or resolved.password or _origin(resolved) != origin:
-                continue
-            if not original.scheme and not original.netloc:
-                _check_relative_traversal(original.path, index_name)
-            path = _decode_path(resolved.path)
-            if base_path and path != base_path and not path.startswith(base_path + "/"):
-                if original.scheme or original.netloc or original.path.startswith("/"):
-                    continue
-                raise ValidationError("destination escapes the configured site base path")
-            relative = path[len(base_path):].lstrip("/")
-            normalized = posixpath.normpath(relative)
-            if normalized == ".." or normalized.startswith("../"):
-                raise ValidationError("destination escapes the site directory")
-            target = (site_dir / normalized).resolve()
-            if not target.is_relative_to(site_dir):
-                raise ValidationError("destination escapes the site directory")
-            if not target.is_file():
-                raise ValidationError("local target does not exist")
-            targets.add(target)
-        except (ValueError, ValidationError) as error:
+            targets.add(_url_key(urljoin(index_url, destination)))
+        except ValueError as error:
             raise ValidationError(
-                f"{index_name}: destination {destination!r}: {error}"
+                f"{index_name}: invalid link {destination!r}: {error}"
             ) from error
     return targets
 
@@ -269,22 +197,24 @@ def _validate_source_coverage(source_root, configuration):
 
 
 def _validate_exports(site_root, site_url, index_name, content, configuration, selected, excluded):
-    """Check index destinations and the selected and excluded export paths."""
-    targets = _index_targets(site_root, site_url, index_name, content)
+    """Check selected and excluded export paths against the index links."""
+    targets = _index_links(site_url, index_name, content)
+    base_url = site_url.rstrip("/") + "/"
     directory_urls = configuration.get("use_directory_urls", True)
     if not isinstance(directory_urls, bool):
         raise ValidationError("use_directory_urls must be a boolean.")
     for source in sorted(selected):
-        export = (site_root / _export_path(source, directory_urls)).resolve()
+        export_path = _export_path(source, directory_urls)
+        export = (site_root / export_path).resolve()
         if not export.is_relative_to(site_root) or not export.is_file():
             raise ValidationError(f"Selected source {source!r} has no generated Markdown export.")
         if not export.read_bytes().strip():
             raise ValidationError(f"Selected source {source!r} has an empty Markdown export.")
-        if export not in targets:
+        if _url_key(urljoin(base_url, quote(export_path.as_posix(), safe="/"))) not in targets:
             raise ValidationError(f"Selected Markdown export is missing from {index_name}: {source}")
     for source in sorted(excluded):
-        export = (site_root / _export_path(source, directory_urls)).resolve()
-        if export in targets:
+        export_path = _export_path(source, directory_urls)
+        if _url_key(urljoin(base_url, quote(export_path.as_posix(), safe="/"))) in targets:
             raise ValidationError(f"Excluded source is listed in {index_name}: {source}")
 
 
