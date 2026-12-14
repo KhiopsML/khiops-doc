@@ -12,21 +12,60 @@
                 height: 100%;
                 width: 100%;
             }
+            [hidden] {
+                display: none !important;
+            }
         </style>
     </head>
     <body>
         <khiops-visualization id="kv1" style="width : 100px"></khiops-visualization>
-        <script src="https://unpkg.com/khiops-visualization/khiops-webcomponents.bundle.js"></script>
+        <khiops-covisualization id="kc1" hidden></khiops-covisualization>
+        <div id="visu-error" role="alert"></div>
+        <script src="https://unpkg.com/khiops-visualization/khiops-webcomponents.bundle.js"
+            onerror="document.getElementById('visu-error').textContent = 'Unable to load Khiops Visualization.'; console.error('Unable to load Khiops Visualization.');"></script>
         <script>
             document.addEventListener("DOMContentLoaded", function () {
+                const visualization = document.getElementById('kv1');
+                const covisualization = document.getElementById('kc1');
+                let ready = false;
+
+                function announceReady() {
+                    window.parent.postMessage({ type: 'khiops-visu-ready' }, window.location.origin);
+                }
+
                 window.addEventListener("message", (e) => {
-                    if (e.origin === window.location.origin) {
-                        const kv1 = document.querySelector('khiops-visualization');
-                        kv1.clean();
-                        kv1.setDatas(e.data);
+                    if (e.origin === window.location.origin && e.source === window.parent) {
+                        if (e.data?.type === 'khiops-visu-init') {
+                            if (ready) announceReady();
+                            return;
+                        }
+
+                        const isCoclustering = e.data?.tool === 'Khiops Coclustering';
+                        const component = isCoclustering ? covisualization : visualization;
+
+                        visualization.hidden = isCoclustering;
+                        covisualization.hidden = !isCoclustering;
+                        component.clean();
+                        component.setDatas(e.data);
                     }
                 },
-                false);    
+                false);
+
+                Promise.all([
+                    customElements.whenDefined('khiops-visualization'),
+                    customElements.whenDefined('khiops-covisualization')
+                ]).then(() => {
+                    if ([visualization, covisualization].some(component =>
+                        typeof component.clean !== 'function' || typeof component.setDatas !== 'function'
+                    )) {
+                        throw new Error('Khiops Visualization components did not initialize.');
+                    }
+                    ready = true;
+                    announceReady();
+                }).catch((error) => {
+                    document.getElementById('visu-error').textContent = error.message;
+                    console.error(error);
+                });
             });
         </script>
     </body>
