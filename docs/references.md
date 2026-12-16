@@ -35,24 +35,30 @@ We highly recommend reading them in the suggested order, after exploring the doc
 
 The <span style="color:gray">**gray**</span> entries indicate complementary material that can be read later on, without hindering your overall understanding of the pipeline.
 
-### Optimal Encoding
+### Auto-ML pipeline
+
+#### Optimal Encoding
 
 1. **Discretization models:** MODL: a Bayes optimal discretization method for continuous attributes - [download:octicons-link-external-16:][paper_discretization]{:target="_blank"}
 2. **Grouping models:** A Bayes optimal approach for partitioning the values of categorical attributes - [download:octicons-link-external-16:][paper_grouping]{:target="_blank"}
 3. <span style="color:gray">**The regression case:** A New Probabilistic Approach In Rank Regression with Optimal Bayesian Partitioning - [download:octicons-link-external-16:][paper_regression]{:target="_blank"}</span>
 
-### Auto Feature Engineering
+#### Auto Feature Engineering
 
 1. **Multi-table data:** A scalable robust and automatic propositionalization approach for Bayesian classification of large mixed numerical and categorical data - [download:octicons-link-external-16:][paper_multitable]{:target="_blank"}
 2. <span style="color:gray">**Decision trees:** A Bayes Evaluation Criterion for Decision Trees - [download:octicons-link-external-16:][paper_tree]{:target="_blank"}</span>
 3. <span style="color:gray">**Pair discretization:** Optimum simultaneous discretization with data grid models in supervised classification: a Bayesian model selection approach - [download:octicons-link-external-16:][paper_pair]{:target="_blank"}</span>
 
-### Parsimonious Training
+#### Parsimonious Training
 
 1. **Fractional Naive Bayes (FNB):** Non-convex optimization for a parsimonious weighted selective naive Bayes classifier - [download:octicons-link-external-16:][paper_fnb]{:target="_blank"}
 2. **Previous versions (Khiops <v10):** Compression-Based Averaging of Selective Naive Bayes Classifiers - [download:octicons-link-external-16:][paper_snb]{:target="_blank"}
 
+### Unsupervised Approaches 
 
+1. **Optimal Histograms:**  Floating-point histograms for exploratory analysis of large scale real-world data sets - [download:octicons-link-external-16:][paper_histograms]{:target="_blank"}
+2. **Coclustering:** Data grid models for preparation and modeling in supervised learning - [download:octicons-link-external-16:][paper_coclustering]{:target="_blank"}
+3. **Coclustering Instance x Variable:** Fully Automated Co-clustering of Mixed Data Using a Maximum A Posteriori Approach - under review
 
 [key_paper_khiops]: assets/papers/2508.20519v3.pdf
 [paper_discretization]: assets/papers/BoulleML06.pdf
@@ -63,3 +69,6 @@ The <span style="color:gray">**gray**</span> entries indicate complementary mate
 [paper_regression]: assets/papers/HueEtAlJMLR07.pdf
 [paper_snb]: assets/papers/BoulleJMLR07.pdf
 [paper_tree]: assets/papers/VoisineEtAlAKDM09.pdf
+[paper_histograms]: assets/papers/BoulleHisto2024.pdf
+[paper_coclustering]: assets/papers/BoulleHOPR10.pdf
+
