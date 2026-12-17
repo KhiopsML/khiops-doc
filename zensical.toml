@@ -255,7 +255,46 @@ macros = {}
 search = {}
 
 [plugins.llmstxt]
-markdown_description = "> Khiops is an interpretable and scalable data science platform with a Python library, desktop GUI applications, and deployment tools.\n\nThis index maps the Khiops documentation and external KNI examples to their\nprimary tasks or subjects. Start with the overview or a tutorial, then use the\nAPI references for detailed syntax and the examples for integration guidance.\nPrefer these versioned pages over inferring behavior from implementation\ndetails. Python API pages are rendered from the published documentation\nsources; adapt examples to the installed version.\n\nChoose a section based on your task:\n\n- **Python development and tutorials**: Install the Python library, follow hands-on tutorials, and consult the Core and scikit-learn API references.\n- **Data science and foundations**: Understand the MODL formalism and the statistical concepts behind Khiops' automated data preparation and modeling.\n- **Khiops dictionaries**: Learn the dictionary (KDIC) language used to describe data and define derivation rules, from tutorials to the full rule reference.\n- **Installation, deployment, and integration**: Install Khiops applications and drivers, and run or deploy Khiops in Docker, Kubernetes, batch, or cloud-storage environments.\n- **Khiops Native Interface (KNI)**: Build and run the C, Java, and Python tutorial examples for real-time, in-memory model scoring.\n- **User interfaces**: Use the desktop GUI applications to explore data, build models, and visualize analysis and coclustering reports.\n- **External references**: Find the source repositories for Khiops, its Python library, and the KNI tutorial.\n- **Optional**: Find contact details and legal notices.\n\n## Khiops Native Interface (KNI)\n\n- [KNI tutorial guide](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/README.md): Install KNI and build C, Java, and Python examples for single-table and multi-table recoding.\n- [KNI API header](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/include/KhiopsNativeInterface.h): The C header that defines the KNI API.\n- [KNI C single-table example](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/cpp/KNIRecodeFile.c): With C, compile and run `KNIRecodeFile` to recode a single-table input with a Khiops dictionary.\n- [KNI C multi-table example](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/cpp/KNIRecodeMTFiles.c): With C, compile and run `KNIRecodeMTFiles` to recode multi-table inputs into one output file.\n- [KNI Java interface](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/java/KNI.java): JNA bindings that expose the KNI native library to Java.\n- [KNI Java example](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/java/KNIRecodeFile.java): Build and run a Java single-table recoding application through JNA.\n- [KNI Python single-table example](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/python/KNIRecodeFile.py): With Python, use the `khiops-kni` package to recode a single-table input.\n- [KNI Python multi-table example](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/python/KNIRecodeMTFiles.py): With Python, use the `khiops-kni` package to recode multi-table inputs.\n- [KNI python API doc](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/python/docs/kni.md): Documentation of the package pip khiops-kni\n\n## External references\n\n- [Khiops source](https://github.com/KhiopsML/khiops): Find the source repository, package information, and development resources for Khiops.\n- [Khiops Python package source](https://github.com/KhiopsML/khiops-python): Find the source repository, package information, and development resources for the Khiops Python library.\n- [KNI Tutorial](https://github.com/KhiopsML/KNI-tutorial): Find the source repository for the KNI tutorial examples listed in the Khiops Native Interface (KNI) section above.\n"
+markdown_description = """
+> Khiops is an interpretable and scalable data science platform with a Python library, desktop GUI applications, and deployment tools.
+
+This index maps the Khiops documentation and external KNI examples to their
+primary tasks or subjects. Start with the overview or a tutorial, then use the
+API references for detailed syntax and the examples for integration guidance.
+Prefer these versioned pages over inferring behavior from implementation
+details. Python API pages are rendered from the published documentation
+sources; adapt examples to the installed version.
+
+Choose a section based on your task:
+
+- **Python development and tutorials**: Install the Python library, follow hands-on tutorials, and consult the Core and scikit-learn API references.
+- **Data science and foundations**: Understand the MODL formalism and the statistical concepts behind Khiops' automated data preparation and modeling.
+- **Khiops dictionaries**: Learn the dictionary (KDIC) language used to describe data and define derivation rules, from tutorials to the full rule reference.
+- **Installation, deployment, and integration**: Install Khiops applications and drivers, and run or deploy Khiops in Docker, Kubernetes, batch, or cloud-storage environments.
+- **Khiops Native Interface (KNI)**: Build and run the C, Java, and Python tutorial examples for real-time, in-memory model scoring.
+- **User interfaces**: Use the desktop GUI applications to explore data, build models, and visualize analysis and coclustering reports.
+- **External references**: Find the source repositories for Khiops, its Python library, and the KNI tutorial.
+- **Optional**: Find contact details and legal notices.
+- **Q&A**: Browse answers to common questions about Khiops modeling, data preparation, coclustering, deployment, Python development, and scalability.
+
+## Khiops Native Interface (KNI)
+
+- [KNI tutorial guide](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/README.md): Install KNI and build C, Java, and Python examples for single-table and multi-table recoding.
+- [KNI API header](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/include/KhiopsNativeInterface.h): The C header that defines the KNI API.
+- [KNI C single-table example](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/cpp/KNIRecodeFile.c): With C, compile and run `KNIRecodeFile` to recode a single-table input with a Khiops dictionary.
+- [KNI C multi-table example](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/cpp/KNIRecodeMTFiles.c): With C, compile and run `KNIRecodeMTFiles` to recode multi-table inputs into one output file.
+- [KNI Java interface](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/java/KNI.java): JNA bindings that expose the KNI native library to Java.
+- [KNI Java example](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/java/KNIRecodeFile.java): Build and run a Java single-table recoding application through JNA.
+- [KNI Python single-table example](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/python/KNIRecodeFile.py): With Python, use the `khiops-kni` package to recode a single-table input.
+- [KNI Python multi-table example](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/python/KNIRecodeMTFiles.py): With Python, use the `khiops-kni` package to recode multi-table inputs.
+- [KNI python API doc](https://raw.githubusercontent.com/KhiopsML/KNI-tutorial/${KHIOPS_VERSION}/python/docs/kni.md): Documentation of the package pip khiops-kni
+
+## External references
+
+- [Khiops source](https://github.com/KhiopsML/khiops): Find the source repository, package information, and development resources for Khiops.
+- [Khiops Python package source](https://github.com/KhiopsML/khiops-python): Find the source repository, package information, and development resources for the Khiops Python library.
+- [KNI Tutorial](https://github.com/KhiopsML/KNI-tutorial): Find the source repository for the KNI tutorial examples listed in the Khiops Native Interface (KNI) section above.
+"""
 
 [plugins.llmstxt.sections]
 [[plugins.llmstxt.sections."Python development and tutorials"]]
@@ -569,6 +608,27 @@ markdown_description = "> Khiops is an interpretable and scalable data science p
 
 [[plugins.llmstxt.sections.Optional]]
 "legalmatters.md" = "Read Orange SA legal notices, trademark and license information, and source-code availability terms."
+
+[[plugins.llmstxt.sections."Q&A"]]
+"q-and-a/overview.md" = "Browse the Khiops Q&A topics and find answers to common questions about the platform."
+
+[[plugins.llmstxt.sections."Q&A"]]
+"q-and-a/coclustering.md" = "Find answers about coclustering methods, results, and their interpretation in Khiops."
+
+[[plugins.llmstxt.sections."Q&A"]]
+"q-and-a/deployment.md" = "Find answers about installing, integrating, and deploying Khiops in different environments."
+
+[[plugins.llmstxt.sections."Q&A"]]
+"q-and-a/fundamentals.md" = "Find answers about Khiops modeling concepts, algorithms, and statistical foundations."
+
+[[plugins.llmstxt.sections."Q&A"]]
+"q-and-a/preprocessing.md" = "Find answers about data preparation, variable encoding, and preprocessing with Khiops."
+
+[[plugins.llmstxt.sections."Q&A"]]
+"q-and-a/pythonapi.md" = "Find answers about the Khiops Python API, development workflows, and related tools."
+
+[[plugins.llmstxt.sections."Q&A"]]
+"q-and-a/scalability.md" = "Find answers about running Khiops efficiently on large datasets and scaling computations."
 
 [plugins.mkdocstrings]
 [plugins.mkdocstrings.handlers]
