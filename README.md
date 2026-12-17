@@ -235,6 +235,11 @@ otherwise, the default is the value read from `environment.env`:
 - `--execute-tutorials` - also execute khiops-doc's own tutorial notebooks (`docs/tutorials/sourced-notebooks/`)
 - `--serve` - after the build, serve the built `./site` on http://127.0.0.1:8000/ (no live reload; rebuild to see changes). Stop it with Ctrl+C.
 
+The editorial introduction to `llms.txt` links directly to the KNI tutorial
+README, Python reference and example files on GitHub, using the Khiops version
+as the Git ref. The tutorial is not copied into the built site. Some files may
+not exist in older tutorial versions.
+
 To preview an already built site without rebuilding, serve the output directory directly:
 
 ```bash
@@ -247,6 +252,56 @@ On Windows, use `py -m http.server --bind 127.0.0.1 --directory site` if
 Then open in a web browser the indicated URL, usually http://127.0.0.1:8000/.
 After rebuilding the site, force-refresh the page (Ctrl+F5 on Windows/Linux or
 Cmd+Shift+R on macOS) if the browser still shows the previous version.
+
+### LLM-Friendly Markdown
+
+Zensical generates `site/llms.txt` and Markdown exports for the selected pages
+as part of the normal build. Maintain the editorial introduction in
+`[plugins.llmstxt].markdown_description` in `zensical.toml`; ordered sections,
+page selectors, and descriptions live in `[plugins.llmstxt.sections]`. Selectors
+are relative to the documentation source directory. Intentional exclusions are
+listed alongside them in `[extra.llmstxt].excluded_sources`; update that list
+when the selected source set changes. The plugin's `full_output` option is
+intentionally unset, so the build does not publish `llms-full.txt`.
+
+The index groups pages by their main topic; former nested categories are
+flattened into these sections. Links to the KNI tutorial files and external
+repositories are maintained in `markdown_description` because they are not
+Zensical pages. The plugin places these sections before the generated sections.
+
+Page Markdown is emitted beside its HTML route, not under a separate
+`/markdown/` prefix. For example, the generated
+`site/api-docs/python-api/core/api/index.html` page has a corresponding
+`site/api-docs/python-api/core/api/index.md` export, while `site/llms.txt` is
+published at `/llms.txt`.
+
+Python docstring sections now use mkdocstrings' `list` presentation instead of
+the previous `spacy` presentation. This changes only how parameter and return
+entries are laid out in the generated HTML pages and Markdown exports; the
+documented content and existing HTML routes remain unchanged.
+
+The exports are intended for online use. Links and fragments are left as
+Zensical generates them; links inside a Markdown page can point to HTML pages,
+and fragment handling depends on the client.
+
+The shared build validates the index without modifying it or the page exports.
+It checks:
+
+- selected and excluded source coverage;
+- the selected exports and their links in the index;
+- that excluded exports are not linked.
+
+It does not check:
+
+- other index links or external URLs;
+- links or fragments inside exported pages.
+
+When a new Markdown source is reported as unclassified, update `zensical.toml`:
+add its path or a matching selector to a section under
+`[plugins.llmstxt.sections]`, or intentionally exclude it under
+`[extra.llmstxt].excluded_sources`.
+Do not edit the generated `site/llms.txt` directly. Update selectors and
+exclusions together when the intended export set changes.
 
 ### Editing Tutorial Notebooks
 
@@ -389,7 +444,13 @@ Only a single version of the site is built and deployed.
 
 ### CI/CD Usage
 
-The CI/CD can only be launched manually, from the GitHub interface. A pull request is not necessary to this end and has no effect on the CI/CD execution.
+The CI builds pull requests that change at least one non-Markdown file. Pull
+requests that change only Markdown files do not trigger it. The build uploads
+the site as an artifact without deploying it, executing the optional tutorials,
+or checking links.
+
+The CI/CD can also be launched manually from the GitHub interface, without a
+pull request.
 
 The CI/CD supports the following `workflow_dispatch` inputs, all with sensible defaults:
 
