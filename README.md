@@ -444,7 +444,13 @@ Only a single version of the site is built and deployed.
 
 ### CI/CD Usage
 
-The CI/CD can only be launched manually, from the GitHub interface. A pull request is not necessary to this end and has no effect on the CI/CD execution.
+The CI builds pull requests that change at least one non-Markdown file. Pull
+requests that change only Markdown files do not trigger it. The build uploads
+the site as an artifact without deploying it, executing the optional tutorials,
+or checking links.
+
+The CI/CD can also be launched manually from the GitHub interface, without a
+pull request.
 
 The CI/CD supports the following `workflow_dispatch` inputs, all with sensible defaults:
 
