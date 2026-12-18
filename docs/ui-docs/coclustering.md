@@ -88,16 +88,16 @@ A dictionary file contains one or several dictionaries; details about their form
 
 **Manage data dictionaries**
 
-- Click on the **Manage dictionaries** sub-menu of the **Data dictionary** menu 
+- Click on the **Manage dictionaries** sub-menu of the **Data dictionary** menu. 
   A dialog box appears, which allows you to build a dictionary from a data file and edit the dictionaries of a dictionary file. 
 
 **Use a data dictionary**
 
 - Click on the **Open** sub-menu of the **Data dictionary** menu 
 
-- Choose the dictionary file (extensions .kdic) 
+- Choose the dictionary file (.kdic extensions) 
 
-- Enter the name the dictionary in the **Analysis dictionary** field of the **Database** pane 
+- Enter the name of the dictionary in the **Analysis dictionary** field of the **Database** pane 
 
 ## Database
 
@@ -181,7 +181,7 @@ See [`Check database`](khiops.md#check-database) in Khiops tool.
 ### Sort data table by key
 
 This action allows to sort a data table according to sort variables. 
-It is usefull for instance * variables coclustering, where the identifier variable must be a key variable and the data should be sorted accordingly.
+It is useful for instance * variables coclustering, where the identifier variable must be a key variable and the data should be sorted accordingly.
 
 See [`Sort data table by key`](khiops.md#sort-data-table-by-key) in Khiops tool.
 
