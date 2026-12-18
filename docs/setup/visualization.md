@@ -36,9 +36,3 @@ For a comprehensive guide on how to use the Khiops Visualization application:
 [Documentation]: ../ui-docs/visualization.md
 [coviz]: ../ui-docs/covisualization.md
 
-## Screenshots 
-
-<div class="text-center">
-    <img style="max-width:600px; width: -webkit-fill-available; display: inline-block;" src="/assets/images/Visualization Adult Modeling.png">
-    <img style="max-width:600px; width: -webkit-fill-available; display: inline-block;" src="/assets/images/Visualization Adult Evaluation.png">
-</div>
