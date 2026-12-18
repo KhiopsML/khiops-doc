@@ -39,7 +39,7 @@ Copy of a block of numerical variables.
 ## CopyBlockC
 
 ```kdic-api-docs
-Block(Numerical) CopyBlockC(Block(Categorical) valueBlock)
+Block(Categorical) CopyBlockC(Block(Categorical) valueBlock)
 ```
 Copy of a block of categorical variables.
 
@@ -47,7 +47,7 @@ Copy of a block of categorical variables.
 ## GetBlock
 
 ```kdic-api-docs
-Block(Numerical) GetBlock(Block(numerical) valueBlock)
+Block(Numerical) GetBlock(Entity entity, Block(numerical) valueBlock)
 ```
 Access to a block of numerical variables of an entity.
 
@@ -67,7 +67,7 @@ In the main entity.
 		Numerical archive ; <VarKey=1>
 		Numerical name ; <VarKey=2>
 		…
-		} CVWords = GetBlock(CurriculumVitae, items) ;
+		} CVWords = GetBlock(CurriculumVitae, Items) ;
 	};
 	```
 
@@ -86,7 +86,7 @@ In the main entity.
 ## GetBlockC
 
 ```kdic-api-docs
-Block(Categorical) GetBlockC(Block(Categorical) valueBlock)
+Block(Categorical) GetBlockC(Entity entity, Block(Categorical) valueBlock)
 ```
 Access to a block of categorical variables of an entity.
 

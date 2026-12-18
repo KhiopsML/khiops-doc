@@ -73,7 +73,7 @@ Builds a `Timestamp` value from a `TimestampTZ` value after conversion to local 
 ## SetTimeZoneMinutes
 
 ```kdic-api-docs
-TimestampTZ SetTimeZoneMinutes(Timestamp value, Numerical minutes)
+TimestampTZ SetTimeZoneMinutes(TimestampTZ value, Numerical minutes)
 ```
 
 Modify the time zone information of a timestampTZ value. The minutes must be an integer between -12\*60 and +14\*60.
