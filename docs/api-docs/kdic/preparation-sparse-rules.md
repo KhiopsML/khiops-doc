@@ -21,6 +21,10 @@ The VarKeys can be either integers, represented using a ValueSet structure, or a
 Structure(DataGridStatsBlock) DataGridStatsBlock(Structure(DataGridBlock) dataGridBlock, 
                                                  Block(Numerical) valueBlock)
 ```
+```kdic-api-docs
+Structure(DataGridStatsBlock) DataGridStatsBlock(Structure(DataGridBlock) dataGridBlock, 
+                                                 Block(Categorical) valueBlock)
+```
 
 Builds a `DataGridStatsBlock` structure from a `DataGridBlock` structure and a block of variables, which can be
 either Numerical variables (`Block(Numerical)`) or Categorical variables (`Block(Categorical)`).
@@ -31,10 +35,13 @@ to retrieve the corresponding data grid model.
 The output of this rule is a sparse block containing prepared statistics for each variable, 
 similar to the [`DataGridStats`](recoding-rules.md#datagridstats) rule in the case of dense variables.
 
-## DataGridCellBlock
+## CellIndexBlock
 
 ```kdic-api-docs
-Block(Numerical) DataGridCellBlock(Structure(DataGridBlock) dataGridBlock, Block(Numerical) valueBlock)
+Block(Numerical) CellIndexBlock(Structure(DataGridBlock) dataGridBlock, Block(Numerical) valueBlock)
+```
+```kdic-api-docs
+Block(Numerical) CellIndexBlock(Structure(DataGridBlock) dataGridBlock, Block(Categorical) valueBlock)
 ```
 
 Builds a numerical block from a `DataGridBlock` structure and a block of variables, which can be

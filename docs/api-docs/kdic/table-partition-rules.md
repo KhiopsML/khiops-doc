@@ -80,9 +80,9 @@ The parameters are univariate partitions, chosen among IntervalBounds, ValueGrou
 ## TablePartition
 
 ```kdic-api-docs
-Block(Table) TablePartition(Table table, Structure(Partition) partition)
+Block(Table) TablePartition(Table table, Structure(Partition) partition, SimpleType inputValue1, ...)
 ```
-Builds a block of Table parts from a secondary Table and the specification of a partition. 
+Builds a block of Table parts from a secondary Table, the specification of a partition and secondary variables. 
 Note that the block of variables is potentially sparse, as only the non-empty parts are managed.
 
 !!! example
@@ -104,7 +104,7 @@ Note that the block of variables is potentially sparse, as only the non-empty pa
 		Table(Usage)	TelSmallDuration; <VarKey=2>
 		Table(Usage)	MobileLargeDuration; <VarKey=4>
 		Table(Usage)    TelLargeDuration; <VarKey=5>
-		}               usagesByServiceDuration = TablePartition(Usages, partitionServiceDuration, Service, Duration);
+		}               usagesByServiceDuration = TablePartition(Usage, partitionServiceDuration, Service, Duration);
 	};
 	```
 
@@ -121,7 +121,7 @@ Note that the block of variables is potentially sparse, as only the non-empty pa
 ## TablePartitionCount
 
 ```kdic-api-docs
-Block(Numerical) TablePartitionCount(Block(Table) tableParts) tablePartition)
+Block(Numerical) TablePartitionCount(Block(Table) tableParts)
 ```
 Number of records per part.
 

@@ -141,7 +141,7 @@ and end separators).
 
 ```kdic-api-docs
 Text TextTokenMiddle(
-    Text value, Text separators, Numerical startToken, Numerical tokenNumber
+    Text value, Categorical separators, Numerical startToken, Numerical tokenNumber
 )
 ```
 
