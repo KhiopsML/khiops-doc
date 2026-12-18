@@ -128,14 +128,6 @@ You can consult the limitations and known issues for your operating system:
     !!! warning
         In some companies, programs are blocked by the Windows AppLocker group policy. In this case, install Khiops in a recommended directory or run it as administrator.
 
-## Screenshots
-
-<div class="text-center">
-    <img style="max-width:400px; width: -webkit-fill-available; display: inline-block;" src="/assets/images/feature_eng_pane.png">
-    <img style="max-width:400px; width: -webkit-fill-available; display: inline-block;" src="/assets/images/database_pane.png">
-</div>
-
-
 [khiops-guide]: ../ui-docs/khiops.md
 [coclustering-guide]: ../ui-docs/coclustering.md
 [releases]: https://github.com/KhiopsML/khiops/releases
