@@ -32,6 +32,25 @@
   display: none;
 }
 
+[data-md-component="announce"] .md-banner {
+  background-color: var(--md-default-bg-color);
+  background-color: color-mix(in srgb, var(--md-default-bg-color), #ff7900 9%);
+}
+
+.md-banner .md-typeset a.khiops-announcement-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.khiops-home [data-md-component="announce"] .md-banner {
+  background-color: #131d2f;
+  color: #edeaf8;
+}
+
+.khiops-home .md-banner .md-typeset a.khiops-announcement-link {
+  color: #ff7900;
+}
+
 .md-typeset table.dataframe,
 .md-typeset table[id^="T_"] {
   display: block;
