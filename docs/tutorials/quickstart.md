@@ -25,6 +25,7 @@ Ultimately, all you need to do is use the standard Scikit-Learn syntax, and Khio
 
 ### 🔧 Setup
 
+Check the [supported Python versions](../setup/index.md#python-library) before installing Khiops.
 
 ```sh
 # Straightforward installation using Conda.

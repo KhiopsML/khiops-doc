@@ -13,7 +13,7 @@ Its key features include:
 
 ## Getting Started with KNI
 
-The KNI is targeted primarily at system integrators which aim to deploy the scoring capabilities of Khiops in native Windows and Linux environments. KNI can also be used in Conda environments on Windows, Linux and MacOS.
+KNI is available as a native package for Windows and Linux, and through Conda on Windows, Linux, and macOS. See also the [supported Khiops platforms](../setup/index.md#supported-platforms).
 
 ### Installation
 
@@ -32,8 +32,9 @@ The KNI is targeted primarily at system integrators which aim to deploy the scor
 
     ``` sh
     CODENAME=$(lsb_release -cs) && \
+    ARCH=$(dpkg --print-architecture) && \
     TEMP_DEB_KNI="$(mktemp).deb" && \
-    wget -O "$TEMP_DEB_KNI" "https://github.com/KhiopsML/khiops/releases/download/{{ KHIOPS_VERSION }}/kni_{{ KHIOPS_VERSION }}-1-${CODENAME}.amd64.deb" && \
+    wget -O "$TEMP_DEB_KNI" "https://github.com/KhiopsML/khiops/releases/download/{{ KHIOPS_VERSION }}/kni_{{ KHIOPS_VERSION }}-1-${CODENAME}.${ARCH}.deb" && \
     sudo apt-get install -y "$TEMP_DEB_KNI" && \
     rm -f $TEMP_DEB_KNI 
     ```

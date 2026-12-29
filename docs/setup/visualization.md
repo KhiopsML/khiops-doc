@@ -11,7 +11,7 @@ Welcome to the Khiops Visualization tool! It facilitates an in-depth exploration
 
 ## Download the Khiops Visualization Desktop Application
 
-You can find all versions of the Khiops Visualization tool on the [the following link][repo-visu] or download the latest stable version for your operating system from the URLs shown below:
+You can download the latest stable version for your operating system below, or find all versions on the [releases page][repo-visu]. See also the [supported Khiops platforms](index.md#supported-platforms).
 
 [repo-visu]: https://github.com/KhiopsML/khiops-visualization-desktop/releases/
 

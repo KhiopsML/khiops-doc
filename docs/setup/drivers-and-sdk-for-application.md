@@ -2,20 +2,19 @@
 
 To use remote resources with the Khiops desktop application, install the additional Khiops cloud storage drivers.
 
-These drivers are available only for the supported Linux distributions listed below.
+The driver packages below are available for the following subset of [supported Khiops platforms](index.md#supported-platforms):
 
-!!! info "Supported Linux distributions" 
-    - Rocky Linux 9 and 10
-    - Debian 12 and 13
-    - Ubuntu 20.04, 22.04 and 24.04 (LTS) on x86-64 architectures
-    - Ubuntu 22.04 and 24.04 (LTS) on ARM architectures.
+- Ubuntu 20.04, 22.04, and 24.04 LTS (x86-64); Ubuntu 22.04 and 24.04 LTS (ARM64)
+- Debian 12 and 13 (x86-64)
+- Rocky Linux 9 (x86-64)
 
 === "Ubuntu / Debian"
     ```commandline
         if [ -f /etc/os-release ]; then . /etc/os-release; fi && \
-        wget -O khiops-gcs.deb https://github.com/KhiopsML/khiopsdriver-gcs/releases/download/{{ KHIOPS_GCS_DRIVER_VERSION }}/khiops-driver-gcs_{{ KHIOPS_GCS_DRIVER_VERSION }}-1-${VERSION_CODENAME}.amd64.deb && \
-        wget -O khiops-s3.deb https://github.com/KhiopsML/khiopsdriver-s3/releases/download/{{ KHIOPS_S3_DRIVER_VERSION }}/khiops-driver-s3_{{ KHIOPS_S3_DRIVER_VERSION }}-1-${VERSION_CODENAME}.amd64.deb && \
-        wget -O khiops-azure.deb https://github.com/KhiopsML/khiopsdriver-azure/releases/download/{{ KHIOPS_AZURE_DRIVER_VERSION }}/khiops-driver-azure_{{ KHIOPS_AZURE_DRIVER_VERSION }}-1-${VERSION_CODENAME}.amd64.deb && \
+        ARCH=$(dpkg --print-architecture) && \
+        wget -O khiops-gcs.deb https://github.com/KhiopsML/khiopsdriver-gcs/releases/download/{{ KHIOPS_GCS_DRIVER_VERSION }}/khiops-driver-gcs_{{ KHIOPS_GCS_DRIVER_VERSION }}-1-${VERSION_CODENAME}.${ARCH}.deb && \
+        wget -O khiops-s3.deb https://github.com/KhiopsML/khiopsdriver-s3/releases/download/{{ KHIOPS_S3_DRIVER_VERSION }}/khiops-driver-s3_{{ KHIOPS_S3_DRIVER_VERSION }}-1-${VERSION_CODENAME}.${ARCH}.deb && \
+        wget -O khiops-azure.deb https://github.com/KhiopsML/khiopsdriver-azure/releases/download/{{ KHIOPS_AZURE_DRIVER_VERSION }}/khiops-driver-azure_{{ KHIOPS_AZURE_DRIVER_VERSION }}-1-${VERSION_CODENAME}.${ARCH}.deb && \
         sudo apt-get install -y ./khiops-gcs.deb ./khiops-s3.deb ./khiops-azure.deb  && \
         rm -f khiops-gcs.deb khiops-s3.deb khiops-azure.deb
     ```

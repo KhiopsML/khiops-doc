@@ -6,7 +6,7 @@
 
 The `pip` package supports the installation and upgrade of all Khiops dependencies, including the MPI library, in your virtual environment, via Uv.
 
-We support :simple-python: **Python from 3.11 to 3.15**.
+Check the [supported Python versions](index.md#python-library) before installing.
 
 ``` sh
 uv venv

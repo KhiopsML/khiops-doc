@@ -10,7 +10,7 @@ Our intuitive, user-friendly desktop interface is designed for people who may no
 
 ## Download & Installation
 
-To get started with the Khiops application, follow the procedure for your operating system.
+See the [supported Khiops platforms](index.md#supported-platforms), then follow the procedure for your operating system.
 For further details, refer to [README][readme] and [WHATSNEW][whatsnew].
 
 === "Windows"
@@ -23,7 +23,7 @@ For further details, refer to [README][readme] and [WHATSNEW][whatsnew].
 
     [:material-download: Download for Windows](https://github.com/KhiopsML/khiops/releases/download/{{ KHIOPS_VERSION }}/khiops-{{ KHIOPS_VERSION }}-setup.exe){ .md-button .md-button--primary }
 
-=== "Ubuntu (ARM and x86) / Debian (x86)"
+=== "Ubuntu / Debian"
     Installing the Khiops desktop application involves two packages:
 
     - `khiops-core`: This is a lightweight package without a GUI, documentation, or samples. It is intended for advanced settings, servers, and Docker images.
