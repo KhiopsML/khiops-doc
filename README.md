@@ -241,8 +241,9 @@ Cmd+Shift+R on macOS) if the browser still shows the previous version.
 
 Zensical generates `site/llms.txt` and Markdown exports for the selected pages
 as part of the normal build. Maintain the editorial introduction in
-`[plugins.llmstxt].markdown_description` in `zensical.toml`; ordered sections,
-page selectors, and descriptions live in `[plugins.llmstxt.sections]`. Selectors
+`[plugins.llmstxt].markdown_description` in `zensical.toml`. Under
+`[plugins.llmstxt.sections]`, each section is an ordered array of entries like
+`{ "setup/pip.md" = "Install the Khiops Python library with pip" }`. Selectors
 are relative to the documentation source directory. Intentional exclusions are
 listed alongside them in `[extra.llmstxt].excluded_sources`; update that list
 when the selected source set changes. The plugin's `full_output` option is
