@@ -1,5 +1,7 @@
 # Real-Time Deployment
 
+{% set ROCKY_KHIOPS_VERSION = KHIOPS_VERSION.replace("-", "_") %}
+
 The **Khiops Native Interface (KNI)** is a lightweight dynamically-linked library (DLL) that provides an ANSI C interface which enables the seamless integration of Khiops models directly into your applications. Unlike the standalone Khiops executable, KNI facilitates direct in-memory model inference, eliminating the need for temporary files or external calls.
 
 Its key features include:

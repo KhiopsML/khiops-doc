@@ -16,7 +16,7 @@ markdown_extensions = [
   { "pymdownx.tasklist" = { custom_checkbox = true } },
   { "pymdownx.tabbed" = { alternate_style = true } },
   "attr_list",
-  { "pymdownx.emoji" = { emoji_index = "material.extensions.emoji.twemoji", emoji_generator = "material.extensions.emoji.to_svg" } },
+  { "pymdownx.emoji" = { emoji_index = "zensical.extensions.emoji.twemoji", emoji_generator = "zensical.extensions.emoji.to_svg" } },
   { "pymdownx.arithmatex" = { generic = true } },
   "tables",
   "footnotes",
@@ -368,12 +368,6 @@ Choose a section based on your task:
 
 [[plugins.llmstxt.sections."Python development and tutorials"]]
 "tutorials/notebooks/multi_table_classifier_core.md" = "Define related tables in dictionaries, then train, evaluate, and deploy a multi-table classifier with the Core API on the Accidents data."
-
-[[plugins.llmstxt.sections."Python development and tutorials"]]
-"tutorials/coclustering-core.md" = "Train a file-based coclustering with the Core API and extract its clusters."
-
-[[plugins.llmstxt.sections."Python development and tutorials"]]
-"tutorials/coclustering-sklearn.md" = "Train a coclustering on a dataframe, inspect clusters, and predict cluster assignments."
 
 [[plugins.llmstxt.sections."Python development and tutorials"]]
 "api-docs/python-api/multi_table_primer.md" = "Introduce multi-table learning concepts used throughout the Python API."

@@ -415,8 +415,7 @@ The CI workflow (`.github/workflows/ci.yml`) and `local-build.sh` both use
 `.github/scripts/build-doc.sh` and the versions in `environment.env`. The shared
 build imports the reference and code samples from the pinned `khiops-python`
 revision, builds the site strictly with Zensical, and validates `llms.txt`.
-The tutorials under **How to**, including the Markdown coclustering guides,
-are maintained in this repository.
+The tutorials under **How to** are maintained in this repository.
 
 Only a single version of the site is built and deployed.
 

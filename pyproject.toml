@@ -9,10 +9,8 @@ dependencies = [
   "kdic-lexer",
   "markdown>=3.10,<4",
   "markdown-it-py>=3,<5",
-  "mkdocs-material",
-  "mkdocs-material",
   "pygments>=2,<3",
-  "zensical==0.0.67",
+  "zensical==0.1.8",
 ]
 
 [project.optional-dependencies]

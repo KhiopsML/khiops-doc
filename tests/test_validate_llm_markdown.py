@@ -88,6 +88,30 @@ class ValidateSiteTest(unittest.TestCase):
         with self.assertRaisesRegex(validator.ValidationError, "new.md"):
             self.validate("[Guide](guide%20name/index.md)\n")
 
+    def test_selected_and_excluded_source_is_rejected(self):
+        self.config["extra"]["llmstxt"]["excluded_sources"].append("guide name.md")
+        with self.assertRaisesRegex(
+            validator.ValidationError, "both selected and excluded: guide name.md"
+        ):
+            self.validate("[Guide](guide%20name/index.md)\n")
+
+    def test_unmatched_selector_is_rejected(self):
+        self.config["plugins"]["llmstxt"]["sections"]["Guide"].append(
+            {"missing/*.md": "Missing pages"}
+        )
+        with self.assertRaisesRegex(validator.ValidationError, "matches no Markdown source"):
+            self.validate("[Guide](guide%20name/index.md)\n")
+
+    def test_empty_selected_export_is_rejected(self):
+        (self.site / "guide name/index.md").write_text(" \n")
+        with self.assertRaisesRegex(validator.ValidationError, "has an empty Markdown export"):
+            self.validate("[Guide](guide%20name/index.md)\n")
+
+    def test_full_export_is_rejected(self):
+        (self.site / "llms-full.txt").write_text("# Full export\n")
+        with self.assertRaisesRegex(validator.ValidationError, "must not contain llms-full.txt"):
+            self.validate("[Guide](guide%20name/index.md)\n")
+
 
 if __name__ == "__main__":
     unittest.main()
