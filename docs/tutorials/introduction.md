@@ -18,6 +18,7 @@ This introduction will guide you through the foundational points and help you na
 
 - **Scikit-learn-like API tutorials**: Learn the basics of Khiops with examples on quickstarts, single- and multi-table examples, and hands-on notebooks that showcase Khiops' technical advantages, such as automated data preparation and multi-table processing.
 - **Core API & dictionaries**: Dive deeper into advanced capabilities, including dictionary usage for scalable, production-ready workflows.
+- **Coclustering**: Train and inspect a coclustering with the [Core API](coclustering-core.md) or the [scikit-learn API](coclustering-sklearn.md).
 - **Deployment & Integration**: Learn how to deploy Khiops models efficiently in real-world environments, with support for cloud storage, containerized execution, and real-time inference.
 
 Whether you’re exploring Khiops for rapid prototyping or integrating it into large-scale industrial workflows, this section will provide you with the necessary guidance to leverage its full potential.

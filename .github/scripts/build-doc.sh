@@ -13,7 +13,6 @@ set -euo pipefail
 #   --khiops-python-ref REF           khiops-python Git ref to build docs from
 #   --khiops-python-version VER       khiops Python version (for site content)
 #   --khiops-samples-version VER      khiops-samples release
-#   --khiops-python-tutorial-ref REF  khiops-python-tutorial Git ref
 #   --khiops-viz-version VER          Khiops Visualization version
 #   --khiops-gcs-driver-version VER   Khiops GCS driver version
 #   --khiops-s3-driver-version VER    Khiops S3 driver version
@@ -21,16 +20,19 @@ set -euo pipefail
 #   --execute-tutorials               Execute khiops-doc's own tutorial
 #                                      notebooks (docs/tutorials/sourced-notebooks)
 
-KHIOPS_VERSION=""
-KHIOPS_PYTHON_REPO="https://github.com/KhiopsML/khiops-python.git"
-KHIOPS_PYTHON_REF=""
-KHIOPS_PYTHON_VERSION=""
-KHIOPS_SAMPLES_VERSION="11.0.0"
-KHIOPS_PYTHON_TUTORIAL_REF="main"
-KHIOPS_VIZ_VERSION=""
-KHIOPS_GCS_DRIVER_VERSION=""
-KHIOPS_S3_DRIVER_VERSION=""
-KHIOPS_AZURE_DRIVER_VERSION=""
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
+. "$SCRIPT_DIR/prepare-python-api-doc.sh"
+
+# CI loads environment.env. Explicit options from local-build.sh take precedence.
+KHIOPS_VERSION=${KHIOPS_VERSION:-}
+KHIOPS_PYTHON_REPO="$PYTHON_DOC_REPO"
+KHIOPS_PYTHON_REF=${KHIOPS_PYTHON_REF:-}
+KHIOPS_PYTHON_VERSION=${KHIOPS_PYTHON_VERSION:-}
+KHIOPS_SAMPLES_VERSION=${KHIOPS_SAMPLES_VERSION:-11.0.0}
+KHIOPS_VIZ_VERSION=${KHIOPS_VIZ_VERSION:-}
+KHIOPS_GCS_DRIVER_VERSION=${KHIOPS_GCS_DRIVER_VERSION:-}
+KHIOPS_S3_DRIVER_VERSION=${KHIOPS_S3_DRIVER_VERSION:-}
+KHIOPS_AZURE_DRIVER_VERSION=${KHIOPS_AZURE_DRIVER_VERSION:-}
 EXECUTE_TUTORIALS="false"
 
 while [[ $# -gt 0 ]]; do
@@ -40,7 +42,6 @@ while [[ $# -gt 0 ]]; do
     --khiops-python-ref) KHIOPS_PYTHON_REF="$2"; shift 2 ;;
     --khiops-python-version) KHIOPS_PYTHON_VERSION="$2"; shift 2 ;;
     --khiops-samples-version) KHIOPS_SAMPLES_VERSION="$2"; shift 2 ;;
-    --khiops-python-tutorial-ref) KHIOPS_PYTHON_TUTORIAL_REF="$2"; shift 2 ;;
     --khiops-viz-version) KHIOPS_VIZ_VERSION="$2"; shift 2 ;;
     --khiops-gcs-driver-version) KHIOPS_GCS_DRIVER_VERSION="$2"; shift 2 ;;
     --khiops-s3-driver-version) KHIOPS_S3_DRIVER_VERSION="$2"; shift 2 ;;
@@ -55,39 +56,52 @@ done
 
 KHIOPS_PYTHON_REF=${KHIOPS_PYTHON_REF:-$KHIOPS_PYTHON_VERSION}
 
-SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
 export PIP_NO_CACHE_DIR=1
 
+prepare_build() {
+  local extras=(--extra notebooks --extra pythonapi)
+  if [ "$EXECUTE_TUTORIALS" = true ]; then
+    extras+=(--extra tutorials)
+  fi
+  echo "=== Installing documentation requirements ==="
+  uv pip install "khiops-core==$KHIOPS_VERSION"
+  uv sync --frozen --inexact "${extras[@]}"
+  install_python_reference "$1"
+}
+
+measure_step() {
+  local stage="$1"
+  shift
+  local TIMEFORMAT="duration ${stage}=%3Rs"
+  time "$@"
+}
+
+BUILD_STARTED=$(date +%s)
 BUILD_BACKUP_DIR=$(mktemp -d)
 cp -p zensical.toml "$BUILD_BACKUP_DIR/zensical.toml"
-if [ -e docs/api-docs/python-api.md ]; then
-  cp -p docs/api-docs/python-api.md "$BUILD_BACKUP_DIR/python-api.md"
-fi
 
 cleanup() {
   echo "--- Cleaning up build workspace"
-  rm -rf ./khiops_samples docs/api-docs/python-api docs/tutorials/notebooks
+  rm -rf ./khiops_samples docs/tutorials/notebooks
+  clean_python_reference
   cp -p "$BUILD_BACKUP_DIR/zensical.toml" zensical.toml
-  if [ -e "$BUILD_BACKUP_DIR/python-api.md" ]; then
-    cp -p "$BUILD_BACKUP_DIR/python-api.md" docs/api-docs/python-api.md
+  if [ -f "$BUILD_BACKUP_DIR/python-api.md" ]; then
+    mv "$BUILD_BACKUP_DIR/python-api.md" docs/api-docs/python-api.md
   fi
-  rm -f "$BUILD_BACKUP_DIR/zensical.toml" "$BUILD_BACKUP_DIR/python-api.md"
-  rmdir "$BUILD_BACKUP_DIR"
+  rm -rf -- "$BUILD_BACKUP_DIR"
+  echo "duration full-build=$(( $(date +%s) - BUILD_STARTED ))s"
 }
 trap cleanup EXIT
 
-# 1. Install khiops-core
-uv pip install khiops-core=="$KHIOPS_VERSION"
-
-# 2. Install khiops-doc's own Python dependencies, preserving khiops-core.
-echo "=== Installing documentation requirements ==="
-if [ "$EXECUTE_TUTORIALS" = "true" ]; then
-  uv sync --frozen --inexact --extra notebooks --extra tutorials --extra pythonapi
-else
-  uv sync --frozen --inexact --extra notebooks --extra pythonapi
+# The legacy iframe page and the imported index have the same published URL.
+if [ -f docs/api-docs/python-api.md ]; then
+  mv docs/api-docs/python-api.md "$BUILD_BACKUP_DIR/python-api.md"
 fi
 
-# 3. Download khiops-samples for khiops-doc's own tutorial notebooks
+PYTHON_SOURCE_DIR="$BUILD_BACKUP_DIR/khiops-python-src"
+measure_step dependencies-and-resolution prepare_build "$PYTHON_SOURCE_DIR"
+
+# Download khiops-samples for khiops-doc's own tutorial notebooks
 #    (only needed if they are actually executed)
 if [ "$EXECUTE_TUTORIALS" = "true" ]; then
   echo "=== Downloading khiops-samples ${KHIOPS_SAMPLES_VERSION} ==="
@@ -100,21 +114,13 @@ fi
 export KHIOPS_SAMPLES_DIR="$(pwd)/khiops_samples"
 export EXECUTE_KHIOPS_TUTORIALS="$EXECUTE_TUTORIALS"
 
-# 4. Convert khiops-doc's own tutorial notebooks
+# Convert khiops-doc's own tutorial notebooks
 echo "=== Converting khiops-doc tutorial notebooks ==="
-uv run --frozen --no-sync python scripts/convert_notebooks.py
+measure_step site-notebooks uv run --frozen --no-sync python scripts/convert_notebooks.py
 
-# 5. Prepare Python API doc sources from khiops-python (always executes
-#    khiops-python's own tutorials via create-doc -t -d - requires a real
-#    Khiops core + khiops-python install, independent of --execute-tutorials)
-echo "=== Preparing Python API doc sources ==="
-bash "${SCRIPT_DIR}/prepare-python-api-doc.sh" \
-  --khiops-python-repo "$KHIOPS_PYTHON_REPO" \
-  --khiops-python-ref "$KHIOPS_PYTHON_REF" \
-  --khiops-samples-version "$KHIOPS_SAMPLES_VERSION" \
-  --khiops-python-tutorial-ref "$KHIOPS_PYTHON_TUTORIAL_REF"
+measure_step python-api-import import_python_reference "$PYTHON_SOURCE_DIR"
 
-# 6. Substitute environment variables into the Zensical configuration file
+# Substitute environment variables into the Zensical configuration file
 echo "=== Injecting the environment variables into zensical.toml"
 echo "  KHIOPS_VERSION = ${KHIOPS_VERSION}"
 echo "  KHIOPS_PYTHON_VERSION = ${KHIOPS_PYTHON_VERSION}"
@@ -139,14 +145,14 @@ envsubst "${KHIOPS_VERSIONING_VARS}" \
   > zensical.tmp.toml \
   && mv zensical.tmp.toml zensical.toml
 
-# 7. Build the whole site with Zensical
+# Build the whole site with Zensical
 echo "=== Building site with Zensical in dir $(pwd) ==="
-uv run --frozen --no-sync zensical build --clean --strict
+measure_step zensical uv run --frozen --no-sync zensical build --clean --strict
 
-# 8. Validate native Markdown artifacts before success/deploy.
+# Validate native Markdown artifacts before success/deploy.
 echo "=== Validating native Markdown artifacts ==="
-uv run --active --frozen --no-sync \
-  "${SCRIPT_DIR}/validate_llm_markdown.py" \
+measure_step llm-validation uv run --active --frozen --no-sync python \
+  "$SCRIPT_DIR/validate_llm_markdown.py" \
   --site-dir site \
   --config zensical.toml
 

@@ -44,16 +44,8 @@ environment closest to the CI.
    git config --global core.longpaths true
    ```
 
-   The shell scripts of this repository are always checked out with LF line
-   endings (`.gitattributes`), and the build forces LF line endings and long-path
-   support in its own clone of `khiops-python`, whose scripts (such as
-   `create-doc`) would otherwise be checked out with CRLF line endings under the
-   Windows default `core.autocrlf=true` and fail in Bash. The global settings
-   still matter for the clone of this repository itself and for repositories
-   that `khiops-python`'s `create-doc` clones during the build (such as the
-   tutorial repository), which follow your Git configuration. If you already
-   cloned this repository with the default `core.autocrlf=true`, its shell
-   scripts are still correct.
+   This repository's `.gitattributes` keeps shell scripts in LF. The build also
+   forces LF and enables long paths when it clones `khiops-python`.
 3. Clone this repository in a short path (for example `C:\dev\khiops-doc`):
    the build generates deeply nested files and Windows limits path lengths.
 4. Install `uv` (see the Setup instructions above). Open a new Command Prompt
@@ -153,10 +145,9 @@ mandatory version is neither passed on the command line nor defined in
 versions, and the GCS, S3 and Azure driver versions. The remaining values have
 defaults:
 
-- the `khiops-python` Git ref (`KHIOPS_PYTHON_REF`) defaults to the Khiops
-  Python version;
-- the `khiops-python-tutorial` Git ref (`KHIOPS_PYTHON_TUTORIAL_VERSION` in
-  `environment.env`) defaults to `main`;
+- the `khiops-python` Git ref is pinned by `KHIOPS_PYTHON_REF` in
+  `environment.env`. If that setting is omitted, the Khiops Python version is
+  used as the ref;
 - the Khiops Visualization version (`KHIOPS_VIZ_VERSION`) defaults to the
   latest GitHub release of
   [KhiopsML/khiops-visualization-desktop](https://github.com/KhiopsML/khiops-visualization-desktop/releases/latest),
@@ -171,13 +162,10 @@ A `khiops-samples` release passed on the command line that differs from the one
 in `environment.env` may not be compatible with older tutorials or Python
 versions.
 
-Core and Python release versions can differ. The Python source ref must also
-support Zensical: it needs `doc/util/create-doc` and `zensical.toml`. The Python
-release tag `11.0.1.0` still uses Sphinx and cannot be built by this pipeline.
-The build reports an error for incompatible refs rather than silently using
-another ref. For a local preview using the newer documentation sources on `main`,
-pass the ref explicitly (or uncomment `KHIOPS_PYTHON_REF=main` in
-`environment.env`):
+Core and Python release versions can differ. The Python source ref must provide
+the Markdown API reference and examples under `doc/site/`. The build reports an
+error for incompatible refs. For a local preview using the documentation sources
+on `main`, pass the ref explicitly:
 
 - on native Windows:
 
@@ -197,29 +185,26 @@ the displayed version when a separate ref is supplied. For release-accurate
 documentation, use a compatible Zensical-based release ref and its matching
 version instead.
 
-Unless `--khiops-python-ref REF` (or `KHIOPS_PYTHON_REF`) is specified,
-`PYVERSION` is also used as the `khiops-python` Git ref, so it must be an
-existing, compatible Git ref. You can list the available release tags with
-`git ls-remote --tags https://github.com/KhiopsML/khiops-python.git`.
+When updating `KHIOPS_PYTHON_REF`, check that the imported reference pages still
+match the API navigation and `llms.txt` selectors in `zensical.toml`.
 
 This installs the selected Khiops core version via Uv, clones `khiops-python`
-(checked out at the selected ref, by default the tag matching the Khiops Python
-version), converts its docstrings into the `docs/api-docs/python-api/` tree,
-regenerates the Python API nav, and builds the whole site with Zensical into
-`./site`. The script uses a separate `.venv-local-build` environment, which is
+at the selected ref, imports its reference sources into `docs/api-docs/python-api/`,
+and builds the whole site with Zensical into `./site`. The script uses a separate
+`.venv-local-build` environment, which is
 removed automatically when it exits; your normal `.venv` is left untouched.
 
-During the build, `zensical.toml` is temporarily modified (versions and Python
-API navigation), `docs/api-docs/python-api.md` is removed, and generated files
-are created under `docs/api-docs/python-api/` and `docs/tutorials/notebooks/`.
-All of this is restored or removed when the build ends, therefore do not edit
-these files while a build is running.
+During the build, version values are substituted into a temporary copy of
+`zensical.toml`, and imported or generated files are written under
+`docs/api-docs/python-api/` and `docs/tutorials/notebooks/`. The config is restored
+and those build files are removed on exit. The guides under **How to** are
+maintained here.
 
 Use `--local-khiops-python DIR` to clone a local `khiops-python` Git repository
 instead of the GitHub one. Commits that have not been pushed can be used, but
 uncommitted changes are not included. The ref (tag, branch or commit) is looked
-up in that local repository, so pass `--khiops-python-ref` when the default tag
-does not exist there.
+up in that local repository, so pass `--khiops-python-ref` if it does not contain
+the pinned commit.
 
 Useful flags (see `./local-build.sh --help` for the full list). Unless stated
 otherwise, the default is the value read from `environment.env`:
@@ -228,8 +213,7 @@ otherwise, the default is the value read from `environment.env`:
 - `--local-khiops-python DIR` - build from a local `khiops-python` Git repository
 - `--khiops-python-version VER` - Khiops Python version to document in the built site
 - `--khiops-python-ref REF` - `khiops-python` Git ref (tag, branch or commit) to build from, in the GitHub or the local repository (default: `KHIOPS_PYTHON_REF` in `environment.env`, otherwise the Khiops Python version)
-- `--khiops-samples-version VER` - published `khiops-samples` release used by the tutorials and by the `khiops-python` documentation build; branch names such as `main` are not release archives
-- `--khiops-python-tutorial-ref REF` - `khiops-python-tutorial` Git ref (default: `KHIOPS_PYTHON_TUTORIAL_VERSION` in `environment.env`, otherwise `main`)
+- `--khiops-samples-version VER` - published `khiops-samples` release used when executing the site's notebooks; branch names such as `main` are not release archives
 - `--khiops-viz-version VER` - Khiops Visualization version (default: `KHIOPS_VIZ_VERSION` in `environment.env`, otherwise the latest GitHub release)
 - `--khiops-gcs-driver-version VER`, `--khiops-s3-driver-version VER`, `--khiops-azure-driver-version VER` - driver versions displayed/linked on the site
 - `--execute-tutorials` - also execute khiops-doc's own tutorial notebooks (`docs/tutorials/sourced-notebooks/`)
@@ -427,18 +411,12 @@ Numerical Diff(Numerical value1, Numerical value2);
 
 ### Basics
 
-The CI/CD workflow (`.github/workflows/ci.yml`) installs Khiops core (via Uv)
-and then runs the same build pipeline as `local-build.sh`: it clones
-`khiops-python` (at the Git tag given by `KHIOPS_PYTHON_VERSION` by default in
-the CI, unless overridden via the `KHIOPS_PYTHON_REF` variable in
-`environment.env`), prepares its Zensical-based API doc sources via `create-doc
--p` (see `.github/scripts/prepare-python-api-doc.sh`), copies them into
-`docs/api-docs/python-api/`, regenerates the Python API nav, and builds the
-resulting site with Zensical. This shared pipeline lives in
-`.github/scripts/build-doc.sh`, used by both the CI workflow and
-`local-build.sh` - there is no separate `build-doc` composite action. Both read
-the versions from `environment.env`, so a local build with no command-line
-option uses the same versions as the CI.
+The CI workflow (`.github/workflows/ci.yml`) and `local-build.sh` both use
+`.github/scripts/build-doc.sh` and the versions in `environment.env`. The shared
+build imports the reference and code samples from the pinned `khiops-python`
+revision, builds the site strictly with Zensical, and validates `llms.txt`.
+The tutorials under **How to**, including the Markdown coclustering guides,
+are maintained in this repository.
 
 Only a single version of the site is built and deployed.
 
