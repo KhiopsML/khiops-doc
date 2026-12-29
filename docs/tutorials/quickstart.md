@@ -18,13 +18,14 @@ Featuring **unique learning algorithms**, Khiops automates many steps seamlessly
 
 Ultimately, all you need to do is use the standard Scikit-Learn syntax, and Khiops takes care of handling poor-quality raw data, producing competitive, robust and interpretable models.  
 
-[no_data_preparation]: notebooks/No_data_Cleaning.md
-[encoding]: notebooks/Optimal_Encoding.md
+[no_data_preparation]: notebooks/No_data_Cleaning.ipynb
+[encoding]: notebooks/Optimal_Encoding.ipynb
 [tuto]: https://khiopsml.github.io/khiops-python/tutorials/index.html
 
 
 ### 🔧 Setup
 
+Check the [supported Python versions](../setup/index.md#python-library) before installing Khiops.
 
 ```sh
 # Straightforward installation using Conda.
@@ -100,7 +101,7 @@ We continue with the previous example, where the multi-table data describes the 
 
 Khiops allows users to describe multi-table data as a Python dictionary (**a running sample is [available here][full_pipeline]**). Here's an example: 
 
-[full_pipeline]: notebooks/Use_in_any_ML_pipeline.md
+[full_pipeline]: notebooks/Use_in_any_ML_pipeline.ipynb
 
 ```python
 X_train = {

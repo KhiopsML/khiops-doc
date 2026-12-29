@@ -9,18 +9,15 @@ set -euo pipefail
 #   - curl (only to resolve the Khiops Visualization version when it is given
 #     neither on the command line nor in environment.env)
 #   - envsubst (gettext)
-#   - wget and unzip (only with --execute-tutorials)
 #
 # Versions not specified on the command line are read from environment.env (same
 # file as for the CI). All of them are mandatory, except:
 #   - the Khiops Visualization version (latest release when omitted),
-#   - the khiops-python Git reference (defaults to the khiops-python version),
-#   - the khiops-python-tutorial Git reference (defaults to `main`).
+#   - the khiops-python Git reference (defaults to the khiops-python version).
 #
 # Unlike the CI, which runs on a reviewed repository state, this script cannot
 # assume that environment.env is correct: it therefore fails on missing
-# mandatory versions instead of passing empty values to build-doc.sh, and
-# defaults to `main` for the tutorial repository reference.
+# mandatory versions instead of passing empty values to build-doc.sh.
 #
 # Usage:
 #   ./local-build.sh [OPTIONS]
@@ -47,11 +44,8 @@ Options:
                                       version)
   --khiops-python-version VER       Khiops Python version (for the website)
                                      (default: read from environment.env)
-  --khiops-samples-version VER      khiops-samples release to download
+  --khiops-samples-version VER      khiops-samples release linked from the site
                                      (default: read from environment.env)
-  --khiops-python-tutorial-ref REF  khiops-python-tutorial Git ref
-                                     (default: read from environment.env,
-                                      otherwise equal to `main`)
   --khiops-viz-version VER          Khiops Visualization version
                                      (default: read from environment.env,
                                       otherwise the latest GitHub release)
@@ -61,20 +55,19 @@ Options:
                                      (default: read from environment.env)
   --khiops-azure-driver-version VER Khiops Azure driver version
                                      (default: read from environment.env)
-  --execute-tutorials               Execute khiops-doc's own tutorial notebooks
+  --execute-tutorials               Temporarily unavailable (tutorial API migration)
   --serve                           Serve the built site (./site) on
                                      http://127.0.0.1:8000 after building
                                      (no live reload; rebuild to see changes)
 
-Except for the Khiops Visualization version, the khiops-python Git reference and
-the khiops-python-tutorial Git reference, a version that is neither passed on the
+Except for the Khiops Visualization version and the khiops-python Git reference,
+a version that is neither passed on the
 command line nor defined in environment.env makes the script fail.
 EOF
   exit 0
 }
 
 KHIOPS_SAMPLES_VERSION=""
-KHIOPS_PYTHON_TUTORIAL_REF=""
 KHIOPS_VERSION=""
 KHIOPS_PYTHON_VERSION=""
 LOCAL_KHIOPS_PYTHON=""
@@ -83,9 +76,9 @@ KHIOPS_VIZ_VERSION=""
 KHIOPS_GCS_DRIVER_VERSION=""
 KHIOPS_S3_DRIVER_VERSION=""
 KHIOPS_AZURE_DRIVER_VERSION=""
-EXECUTE_TUTORIALS="false"
 SERVE="false"
 
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -h|--help) usage ;;
@@ -94,18 +87,16 @@ while [[ $# -gt 0 ]]; do
     --local-khiops-python) LOCAL_KHIOPS_PYTHON="$2"; shift 2 ;;
     --khiops-python-ref) KHIOPS_PYTHON_REF="$2"; shift 2 ;;
     --khiops-samples-version) KHIOPS_SAMPLES_VERSION="$2"; shift 2 ;;
-    --khiops-python-tutorial-ref) KHIOPS_PYTHON_TUTORIAL_REF="$2"; shift 2 ;;
     --khiops-viz-version) KHIOPS_VIZ_VERSION="$2"; shift 2 ;;
     --khiops-gcs-driver-version) KHIOPS_GCS_DRIVER_VERSION="$2"; shift 2 ;;
     --khiops-s3-driver-version) KHIOPS_S3_DRIVER_VERSION="$2"; shift 2 ;;
     --khiops-azure-driver-version) KHIOPS_AZURE_DRIVER_VERSION="$2"; shift 2 ;;
-    --execute-tutorials) EXECUTE_TUTORIALS="true"; shift ;;
+    --execute-tutorials) exec bash "$SCRIPT_DIR/.github/scripts/build-doc.sh" "$1" ;;
     --serve) SERVE="true"; shift ;;
     *) echo "Unknown option: $1"; exit 1 ;;
   esac
 done
 
-SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
 cd "$SCRIPT_DIR"
 
 ENV_FILE="$SCRIPT_DIR/environment.env"
@@ -126,8 +117,6 @@ env_file_value() {
 : "${KHIOPS_PYTHON_VERSION:=$(env_file_value KHIOPS_PYTHON_VERSION)}"
 : "${KHIOPS_PYTHON_REF:=$(env_file_value KHIOPS_PYTHON_REF)}"
 : "${KHIOPS_SAMPLES_VERSION:=$(env_file_value KHIOPS_SAMPLES_VERSION)}"
-: "${KHIOPS_PYTHON_TUTORIAL_REF:=$(env_file_value KHIOPS_PYTHON_TUTORIAL_VERSION)}"
-: "${KHIOPS_PYTHON_TUTORIAL_REF:=main}"
 : "${KHIOPS_VIZ_VERSION:=$(env_file_value KHIOPS_VIZ_VERSION)}"
 : "${KHIOPS_GCS_DRIVER_VERSION:=$(env_file_value KHIOPS_GCS_DRIVER_VERSION)}"
 : "${KHIOPS_S3_DRIVER_VERSION:=$(env_file_value KHIOPS_S3_DRIVER_VERSION)}"
@@ -163,11 +152,6 @@ fi
 for tool in git envsubst; do
   command -v "$tool" &>/dev/null || { echo "Error: $tool not found." >&2; exit 1; }
 done
-if [ "$EXECUTE_TUTORIALS" = "true" ]; then
-  for tool in wget unzip; do
-    command -v "$tool" &>/dev/null || { echo "Error: $tool not found." >&2; exit 1; }
-  done
-fi
 UV_INSTALLED_VERSION=$(uv --version | cut -d' ' -f2)
 if [ "$UV_INSTALLED_VERSION" != "$CI_UV_VERSION" ]; then
   echo "--- Warning: uv ${UV_INSTALLED_VERSION} is installed, the CI uses ${CI_UV_VERSION}"
@@ -218,9 +202,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Create the build virtual environment (Khiops core is installed into it by
-# build-doc.sh; it is always needed, as building the Python API docs always
-# executes khiops-python's own tutorial notebooks)
+# Create the virtual environment used for the API reference and site build.
 echo "--- Creating Python virtualenv (Khiops core ${KHIOPS_VERSION} will be installed by build-doc.sh)"
 uv venv --clear --python "$CI_PYTHON_VERSION" "$BUILD_VENV"
 if [ -f "$BUILD_VENV/Scripts/activate" ]; then
@@ -238,15 +220,12 @@ ARGS=(
   --khiops-python-version "$KHIOPS_PYTHON_VERSION"
   --khiops-python-ref "$KHIOPS_PYTHON_REF"
   --khiops-samples-version "$KHIOPS_SAMPLES_VERSION"
-  --khiops-python-tutorial-ref "$KHIOPS_PYTHON_TUTORIAL_REF"
   --khiops-viz-version "$KHIOPS_VIZ_VERSION"
   --khiops-gcs-driver-version "$KHIOPS_GCS_DRIVER_VERSION"
   --khiops-s3-driver-version "$KHIOPS_S3_DRIVER_VERSION"
   --khiops-azure-driver-version "$KHIOPS_AZURE_DRIVER_VERSION"
 )
 [ -n "$LOCAL_KHIOPS_PYTHON" ] && ARGS+=(--khiops-python-repo "$LOCAL_KHIOPS_PYTHON")
-[ "$EXECUTE_TUTORIALS" = "true" ] && ARGS+=(--execute-tutorials)
-
 bash .github/scripts/build-doc.sh "${ARGS[@]}"
 
 if [ "$SERVE" = "true" ]; then

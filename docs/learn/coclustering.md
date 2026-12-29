@@ -7,7 +7,7 @@ Among unsupervised approaches, **clustering** algorithms are undoubtedly the bes
 
 <figure markdown>
 <picture>
-  <source srcset="../../assets/images/exemple_clustering.webp" type="image/webp">
+  <source srcset="../assets/images/exemple_clustering.webp" type="image/webp">
   <img style="width:70%;" src="../assets/images/exemple_clustering.png" alt="exemple_clustering" loading="lazy"> 
 </picture>
   <figcaption></figcaption>
@@ -21,7 +21,7 @@ As shown in this figure, clustering algorithms are used to find **homogeneous su
 
 <figure markdown>
 <picture>
-  <source srcset="../../assets/images/exemple_coclustering.webp" type="image/webp">
+  <source srcset="../assets/images/exemple_coclustering.webp" type="image/webp">
   <img style="width:70%;" src="../assets/images/exemple_coclustering.png" alt="exemple_coclustering" loading="lazy"> 
 </picture>
   <figcaption></figcaption>
@@ -36,7 +36,7 @@ Coclustering algorithms simultaneously group the **rows** and **columns** of a m
 
 <figure markdown>
 <picture>
-  <source srcset="../../assets/images/data_clustering_coclustering.webp" type="image/webp">
+  <source srcset="../assets/images/data_clustering_coclustering.webp" type="image/webp">
   <img style="width:95%;" src="../assets/images/data_clustering_coclustering.png" alt="data_clustering_coclustering" loading="lazy"> 
 </picture>
   <figcaption>Two different kinds of data used</figcaption>
@@ -60,7 +60,7 @@ Thanks to the extensions allowed by the MODL formalism, coclustering can be appl
 
 <figure markdown>
 <picture>
-  <source srcset="../../assets/images/ex_coclustering_timeseries.webp" type="image/webp">
+  <source srcset="../assets/images/ex_coclustering_timeseries.webp" type="image/webp">
   <img style="width:75%;" src="../assets/images/ex_coclustering_timeseries.png" alt="ex_coclustering_timeseries" loading="lazy"> 
 </picture>
   <figcaption>An example of a time series group</figcaption>
@@ -76,7 +76,7 @@ Thanks to the extensions allowed by the MODL formalism, coclustering can be appl
 
 <figure markdown>
 <picture>
-  <source srcset="../../assets/images/ex_coclustering_graph.webp" type="image/webp">
+  <source srcset="../assets/images/ex_coclustering_graph.webp" type="image/webp">
   <img style="width:75%;" src="../assets/images/ex_coclustering_graph.png" alt="ex_coclustering_graph" loading="lazy"> 
 </picture>
   <figcaption></figcaption>
@@ -86,7 +86,7 @@ Thanks to the extensions allowed by the MODL formalism, coclustering can be appl
 
 <figure markdown>
 <picture>
-  <source srcset="../../assets/images/ex_coclustering_word_groups.webp" type="image/webp">
+  <source srcset="../assets/images/ex_coclustering_word_groups.webp" type="image/webp">
   <img style="width:85%;" src="../assets/images/ex_coclustering_word_groups.png" alt="ex_coclustering_word_groupsh" loading="lazy"> 
 </picture>
   <figcaption></figcaption>
@@ -100,7 +100,7 @@ Thanks to the extensions allowed by the MODL formalism, coclustering can be appl
 
 <figure markdown>
 <picture>
-  <source srcset="../../assets/images/coclustering-model-selection.webp" type="image/webp">
+  <source srcset="../assets/images/coclustering-model-selection.webp" type="image/webp">
   <img style="width:90%;" src="../assets/images/coclustering-model-selection.png" alt="coclustering model selection" loading="lazy"> 
 </picture>
   <figcaption></figcaption>
@@ -129,7 +129,7 @@ The figure below illustrates **when a cocluster provides valuable information** 
 
 <figure markdown>
 <picture>
-  <source srcset="../../assets/images/cocluster-selection.webp" type="image/webp">
+  <source srcset="../assets/images/cocluster-selection.webp" type="image/webp">
   <img style="width:90%;" src="../assets/images/cocluster-selection.png" alt="cocluster interest" loading="lazy"> 
 </picture>
   <figcaption></figcaption>
@@ -156,7 +156,7 @@ The figure above shows an example of a coclustering model describing the depende
 
 <figure markdown>
 <picture>
-  <source srcset="../../assets/images/example_coclustering_model.webp" type="image/webp">
+  <source srcset="../assets/images/example_coclustering_model.webp" type="image/webp">
   <img style="width:90%;" src="../assets/images/example_coclustering_model.png" alt="coclustering model example" loading="lazy"> 
 </picture>
   <figcaption></figcaption>
@@ -243,7 +243,7 @@ The optimization of the likelihood aims to describe **as precisely as possible t
 
 <figure markdown>
 <picture>
-  <source srcset="../../assets/images/vraisemblance_coclustering.webp" type="image/webp">
+  <source srcset="../assets/images/vraisemblance_coclustering.webp" type="image/webp">
   <img style="width:90%;" src="../assets/images/vraisemblance_coclustering.png" alt="likelywood of coclustering models" loading="lazy"> 
 </picture>
   <figcaption></figcaption>

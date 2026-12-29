@@ -1,8 +1,18 @@
 {% extends "base.html" %}
 
-{# {% block announce %}
-<strong>You are viewing the documentation for the new {{ config.extra.KHIOPS_VERSION }} stable Khiops version.</strong>
-  <a href="{{ '../' ~ base_url }}/{{ config.extra.KHIOPS_OTHER_VERSION }}">
-    <strong>Click here for the last legacy 10.x version {{ config.extra.KHIOPS_OTHER_VERSION }}.</strong>
-  </a>
-{% endblock %} #}
+{% block announce %}
+  <strong>Introducing Khisto:</strong> automatic histograms in Python.
+  <a class="khiops-announcement-link" href="https://github.com/orgs/KhiopsML/discussions/1202">Read the announcement on GitHub</a>
+{% endblock %}
+
+{% block content %}
+  {% if page.nb_url is defined %}
+    <div class="khiops-notebook-download">
+      <a href="{{ page.nb_url }}" download>
+        <span class="twemoji" aria-hidden="true">{% include ".icons/material/download.svg" %}</span>
+        Download source notebook
+      </a>
+    </div>
+  {% endif %}
+  {{ super() }}
+{% endblock %}

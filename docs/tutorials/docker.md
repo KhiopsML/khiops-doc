@@ -17,6 +17,8 @@ Using Docker to run Khiops offers several advantages:
 
 ### Base Images
 
+These images require Docker with Linux containers. See also the [supported Khiops platforms](../setup/index.md#supported-platforms).
+
 You will find two images on dockerhub:
 
 - **khiopsml/khiops-ubuntu**: A minimal installation of Khiops on Ubuntu.
@@ -74,4 +76,4 @@ curl -k -X POST -d "{\"scenario\": \"/my_data/my_scenario._kh\"}" "https://local
 This command submits a job to the Khiops service to process the specified scenario file. The API definition is available at https://localhost:11000.
 
 ## Conclusion
-Using Docker with Khiops simplifies deployment and ensures a consistent environment across different systems. Whether you're running specific commands or using it as a service, Docker provides the flexibility to integrate Khiops seamlessly into your workflow. 
+Using Docker with Khiops simplifies deployment and ensures a consistent environment across different systems. Whether you're running specific commands or using it as a service, Docker provides the flexibility to integrate Khiops seamlessly into your workflow.

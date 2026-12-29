@@ -1,6 +1,6 @@
 # Cloud Storage Drivers for Khiops Python
 
-The Khiops Python library can read and write remote files from the following storage services after a few prerequisites are installed: **AWS S3, Google Cloud Storage (GCS), and Microsoft Azure**.
+The Khiops Python library can read and write remote files from AWS S3, Google Cloud Storage (GCS), and Microsoft Azure once the driver and SDK are installed. See also the [supported Khiops platforms](index.md#supported-platforms).
 
 === "Pip packages"
 

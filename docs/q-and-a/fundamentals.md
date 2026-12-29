@@ -152,7 +152,7 @@ Khiops’ preprocessing capabilities are grounded in rigorous statistical princi
 - Avoids arbitrary preprocessing decisions by tying encoding directly to the learning objective.
 
 
-For more details and examples, see this [notebook tutorial](https://khiops.org/advanced/Notebooks/No_data_Cleaning/) or read about [Optimal Encoding](https://khiops.org/learn/preprocessing/).
+For more details and examples, see this [notebook tutorial](https://khiops.org/tutorials/notebooks/No_data_Cleaning/) or read about [Optimal Encoding](https://khiops.org/learn/preprocessing/).
 
 This approach ensures that manual preprocessing is unnecessary (in fact, it is often counterproductive).
 

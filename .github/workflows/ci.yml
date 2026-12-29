@@ -2,14 +2,16 @@
 name: Website
 on:
   pull_request:
-    paths-ignore:
-      - '*.md'
-      - '**/*.md'
-      - 'docs/**'
+    paths:
+      - '**'
+      - '!*.md'
+      - '!**/*.md'
+      - '!docs/**'
+      - 'docs/tutorials/notebooks/*.ipynb'
   workflow_dispatch:
     inputs:
       execute-khiops-tutorials:
-        description: Execute khiops-doc's own tutorial notebooks
+        description: Tutorial execution is temporarily unavailable; leave disabled
         required: true
         type: boolean
         default: false
@@ -32,7 +34,7 @@ jobs:
       - name: Install required system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install wget libarchive-tools
+          sudo apt-get install gettext-base
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
@@ -58,29 +60,17 @@ jobs:
           version: 0.13.5
           python-version: '3.14'
       - name: Build documentation
+        env:
+          KHIOPS_VIZ_VERSION: ${{ env.KHIOPS_VIZ_VERSION || steps.khiops-viz-version.outputs.value }}
+          EXECUTE_SITE_NOTEBOOKS: ${{ inputs.execute-khiops-tutorials }}
         run: |
-          # Create virtual environment
           uv venv
-
-          # Activate virtual environment
           . .venv/bin/activate
-
-          # Build the documentation
-          ARGS=(
-            --khiops-version "${{ env.KHIOPS_VERSION }}"
-            --khiops-python-version "${{ env.KHIOPS_PYTHON_VERSION }}"
-            --khiops-python-ref "${{ env.KHIOPS_PYTHON_REF }}"
-            --khiops-samples-version "${{ env.KHIOPS_SAMPLES_VERSION }}"
-            --khiops-python-tutorial-ref "${{ env.KHIOPS_PYTHON_TUTORIAL_VERSION }}"
-            --khiops-viz-version "${{ env.KHIOPS_VIZ_VERSION || steps.khiops-viz-version.outputs.value }}"
-            --khiops-gcs-driver-version "${{ env.KHIOPS_GCS_DRIVER_VERSION }}"
-            --khiops-s3-driver-version "${{ env.KHIOPS_S3_DRIVER_VERSION }}"
-            --khiops-azure-driver-version "${{ env.KHIOPS_AZURE_DRIVER_VERSION }}"
-          )
-          if [[ "${{ inputs.execute-khiops-tutorials }}" == "true" ]]; then
-            ARGS+=(--execute-tutorials)
+          set --
+          if [[ "$EXECUTE_SITE_NOTEBOOKS" == "true" ]]; then
+            set -- "$@" --execute-tutorials
           fi
-          bash .github/scripts/build-doc.sh "${ARGS[@]}"
+          bash .github/scripts/build-doc.sh "$@"
       - name: Check for broken links
         if: inputs.check-links
         uses: lycheeverse/lychee-action@v2

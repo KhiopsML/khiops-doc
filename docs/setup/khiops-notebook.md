@@ -2,6 +2,8 @@
 
 For a quick and easy way to get started with Khiops, you can use our pre-built Docker image.
 
+The image requires Docker with Linux containers. See also the [supported Khiops platforms](index.md#supported-platforms).
+
 To get the Khiops Docker image, run the following command:
 ```bash
 docker pull khiopsml/khiops-notebook

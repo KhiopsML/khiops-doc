@@ -5,7 +5,8 @@ The shared build runs this read-only check after building the site. It uses the
 llmstxt section selectors and excluded source patterns from the Zensical
 configuration to check that:
 
-* Every Markdown source is selected or excluded, but not both.
+* Every Markdown source and published notebook is selected or excluded, but
+  not both.
 * Selected pages have nonempty exports linked from a nonempty index, while
   excluded pages are not linked from it.
 * No ``llms-full.txt`` aggregate is present.
@@ -114,17 +115,50 @@ def _settings(configuration):
     return selectors, excluded
 
 
-def _selected_sources(source_root, selectors):
-    """Return all Markdown sources and those matched by the index selectors.
+def _published_notebooks(source_root, plugins):
+    """Find notebook pages using Zensical's Jupyter include and ignore rules."""
+    if "mkdocs-jupyter" not in plugins:
+        return set()
+    jupyter = plugins["mkdocs-jupyter"]
+    if not isinstance(jupyter, dict):
+        raise ValidationError("mkdocs-jupyter configuration must be a mapping.")
+    if not jupyter.get("enabled", True):
+        return set()
+    include = jupyter.get("include", ["*.ipynb"])
+    ignore = jupyter.get("ignore", [])
+    for patterns in (include, ignore):
+        if not isinstance(patterns, list) or not all(
+            isinstance(pattern, str) and pattern for pattern in patterns
+        ):
+            raise ValidationError("mkdocs-jupyter include and ignore must be lists of path patterns.")
+
+    notebooks = set()
+    for path in source_root.rglob("*.ipynb"):
+        relative = path.relative_to(source_root)
+        if (
+            path.suffix != ".ipynb"
+            or path.is_symlink()
+            or not path.is_file()
+            or any(part.startswith(".") for part in relative.parts)
+        ):
+            continue
+        # Zensical 0.1.8 matches against the full path with pathlib.Path.match.
+        try:
+            if any(path.match(pattern) for pattern in include) and not any(
+                path.match(pattern) for pattern in ignore
+            ):
+                notebooks.add(relative.as_posix())
+        except ValueError as error:
+            raise ValidationError(f"Invalid mkdocs-jupyter path pattern: {error}") from error
+    return notebooks
+
+
+def _selected_sources(sources, selectors):
+    """Return the documentation sources matched by the index selectors.
 
     Like Zensical, treat a selector as a glob only when it contains ``*``;
     each selector must match at least one source.
     """
-    sources = {
-        path.relative_to(source_root).as_posix()
-        for path in source_root.rglob("*.md")
-        if path.is_file() and not path.is_symlink()
-    }
     selected = set()
     for pattern in selectors:
         # Zensical treats a selector as a glob only when it contains '*'.
@@ -133,23 +167,26 @@ def _selected_sources(source_root, selectors):
         else:
             matches = {pattern} & sources
         if not matches:
-            raise ValidationError(f"Selected documentation pattern {pattern!r} matches no Markdown source.")
+            raise ValidationError(f"Selected documentation pattern {pattern!r} matches no published source.")
         selected.update(matches)
-    return sources, selected
+    return selected
 
 
-def _excluded_sources(source_root, patterns):
+def _excluded_sources(source_root, patterns, notebooks):
     """Expand exclusion globs into safe source paths relative to the root."""
     excluded = set()
     for pattern in patterns:
         try:
             candidates = source_root.glob(pattern)
             for path in candidates:
-                if not path.is_file() or path.suffix.lower() != ".md":
+                relative = path.relative_to(source_root).as_posix()
+                if path.suffix.lower() != ".md" and relative not in notebooks:
+                    continue
+                if not path.is_file():
                     continue
                 if path.is_symlink() or not path.resolve().is_relative_to(source_root):
                     raise ValidationError(f"Excluded documentation source escapes source directory: {path}")
-                excluded.add(path.relative_to(source_root).as_posix())
+                excluded.add(relative)
         except (NotImplementedError, ValueError) as error:
             raise ValidationError(f"Invalid excluded documentation pattern {pattern!r}: {error}") from error
     return excluded
@@ -158,8 +195,10 @@ def _excluded_sources(source_root, patterns):
 def _export_path(source, directory_urls):
     """Map a source path to its expected Zensical Markdown export path."""
     source_path = PurePosixPath(source)
-    if not directory_urls or source_path.name == "index.md":
-        return source_path
+    if source_path.name in {"README.md", "README.ipynb"}:
+        return source_path.with_name("index.md")
+    if not directory_urls or source_path.name in {"index.md", "index.ipynb"}:
+        return source_path.with_suffix(".md")
     return source_path.with_suffix("") / "index.md"
 
 
@@ -182,15 +221,21 @@ def _read_index(site_root, index_name):
 def _validate_source_coverage(source_root, configuration):
     """Check configuration and classify every source as selected or excluded."""
     selectors, excluded_patterns = _settings(configuration)
-    sources, selected = _selected_sources(source_root, selectors)
-    excluded = _excluded_sources(source_root, excluded_patterns)
+    notebooks = _published_notebooks(source_root, configuration["plugins"])
+    sources = notebooks | {
+        path.relative_to(source_root).as_posix()
+        for path in source_root.rglob("*.md")
+        if path.is_file() and not path.is_symlink()
+    }
+    selected = _selected_sources(sources, selectors)
+    excluded = _excluded_sources(source_root, excluded_patterns, notebooks)
     overlap = sorted(selected & excluded)
     if overlap:
         raise ValidationError("Documentation sources are both selected and excluded: " + ", ".join(overlap))
     unclassified = sorted(sources - selected - excluded)
     if unclassified:
         raise ValidationError(
-            "Markdown sources must be selected for llms.txt or explicitly excluded: "
+            "Documentation sources must be selected for llms.txt or explicitly excluded: "
             + ", ".join(unclassified)
         )
     return selected, excluded

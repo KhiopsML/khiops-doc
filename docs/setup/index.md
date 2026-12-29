@@ -14,6 +14,7 @@ Khiops supports a diversified set of installation options, to meet different nee
 
   - **Khiops Python Library**:
     - Packaged via [`pip`][pip_page] (recommended)
+    - Packaged via [`uv`](uv.md)
     - Packaged via [`conda`][conda_page] 
     - Packaged in our [khiops-notebook][notebooks_page] container
   - **Applications**:
@@ -23,6 +24,8 @@ Khiops supports a diversified set of installation options, to meet different nee
   - **Cloud storage drivers** 
     - [**Cloud-ready Khiops Python library**](drivers-and-sdk-for-library.md)
     - [**Khiops application**](drivers-and-sdk-for-application.md)
+
+<div id="supported-platforms"></div>
 
 !!! success "Supported Platforms"
 
@@ -34,6 +37,9 @@ Khiops supports a diversified set of installation options, to meet different nee
     - Rocky Linux 8, 9, and 10
     - macOS 15 or later (on both x86-64 & ARM architectures)
 
+    Our library supports :simple-python: **Python from 3.11 to 3.15**.
+    { #python-library }
+   
     For other platforms, please :material-send: **[Contact Us][contact]**.
 
       [conda_page]: conda.md

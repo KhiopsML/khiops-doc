@@ -48,6 +48,12 @@ class ValidateSiteTest(unittest.TestCase):
         (self.site / "llms.txt").write_text(index)
         validator.validate_site(self.site, "https://example.org/docs/", self.config, self.source)
 
+    def write_notebook(self, path):
+        """Add a notebook source to the temporary documentation tree."""
+        source = self.source / path
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("{}\n")
+
     def test_selected_reference_link_and_unrelated_missing_links(self):
         """Accept a valid reference link and ignore unrelated broken links.
 
@@ -87,6 +93,89 @@ class ValidateSiteTest(unittest.TestCase):
         (self.source / "new.md").write_text("# New\n")
         with self.assertRaisesRegex(validator.ValidationError, "new.md"):
             self.validate("[Guide](guide%20name/index.md)\n")
+
+    def test_selected_and_excluded_source_is_rejected(self):
+        self.config["extra"]["llmstxt"]["excluded_sources"].append("guide name.md")
+        with self.assertRaisesRegex(
+            validator.ValidationError, "both selected and excluded: guide name.md"
+        ):
+            self.validate("[Guide](guide%20name/index.md)\n")
+
+    def test_unmatched_selector_is_rejected(self):
+        self.config["plugins"]["llmstxt"]["sections"]["Guide"].append(
+            {"missing/*.md": "Missing pages"}
+        )
+        with self.assertRaisesRegex(validator.ValidationError, "matches no published source"):
+            self.validate("[Guide](guide%20name/index.md)\n")
+
+    def test_empty_selected_export_is_rejected(self):
+        (self.site / "guide name/index.md").write_text(" \n")
+        with self.assertRaisesRegex(validator.ValidationError, "has an empty Markdown export"):
+            self.validate("[Guide](guide%20name/index.md)\n")
+
+    def test_full_export_is_rejected(self):
+        (self.site / "llms-full.txt").write_text("# Full export\n")
+        with self.assertRaisesRegex(validator.ValidationError, "must not contain llms-full.txt"):
+            self.validate("[Guide](guide%20name/index.md)\n")
+
+    def test_only_admitted_notebooks_require_classification(self):
+        self.config["plugins"]["mkdocs-jupyter"] = {
+            "include": ["notebooks/*.ipynb"],
+            "ignore": ["notebooks/attachment.ipynb"],
+        }
+        self.write_notebook("downloads/example.ipynb")
+        self.write_notebook("notebooks/attachment.ipynb")
+        self.write_notebook("notebooks/.checkpoint.ipynb")
+        self.write_notebook("notebooks/tutorial.ipynb")
+        index = "[Guide](guide%20name/index.md)\n"
+        with self.assertRaisesRegex(validator.ValidationError, r"excluded: notebooks/tutorial\.ipynb$"):
+            self.validate(index)
+
+        self.config["extra"]["llmstxt"]["excluded_sources"].append("**/*.ipynb")
+        self.validate(index + "[Attachment](notebooks/attachment/index.md)\n")
+        with self.assertRaisesRegex(validator.ValidationError, "Excluded source is listed"):
+            self.validate(index + "[Tutorial](notebooks/tutorial/index.md)\n")
+
+        self.config["plugins"]["llmstxt"]["sections"]["Guide"].append("downloads/example.ipynb")
+        with self.assertRaisesRegex(validator.ValidationError, "matches no published source"):
+            self.validate(index)
+
+    def test_notebook_classification_depends_on_an_enabled_plugin(self):
+        self.write_notebook("tutorial.ipynb")
+        index = "[Guide](guide%20name/index.md)\n"
+        self.validate(index)
+        self.config["plugins"]["mkdocs-jupyter"] = {"enabled": False}
+        self.validate(index)
+        self.config["plugins"]["mkdocs-jupyter"]["enabled"] = True
+        with self.assertRaisesRegex(validator.ValidationError, r"excluded: tutorial\.ipynb$"):
+            self.validate(index)
+
+    def test_selected_notebook_requires_nonempty_linked_export(self):
+        self.config["plugins"]["mkdocs-jupyter"] = {"include": ["notebooks/*.ipynb"]}
+        self.config["plugins"]["llmstxt"]["sections"]["Guide"].append("notebooks/*.ipynb")
+        self.write_notebook("notebooks/tutorial.ipynb")
+        guide_link = "[Guide](guide%20name/index.md)\n"
+        index = guide_link + "[Tutorial](notebooks/tutorial/index.md)\n"
+        with self.assertRaisesRegex(validator.ValidationError, "no generated Markdown export"):
+            self.validate(index)
+        export = self.site / "notebooks/tutorial/index.md"
+        export.parent.mkdir(parents=True)
+        export.write_text(" \n")
+        with self.assertRaisesRegex(validator.ValidationError, "empty Markdown export"):
+            self.validate(index)
+        export.write_text("# Tutorial\n")
+        with self.assertRaisesRegex(validator.ValidationError, "missing from llms.txt"):
+            self.validate(guide_link)
+        self.validate(index)
+
+    def test_index_notebooks_and_flat_urls_use_markdown_export_names(self):
+        for source, directory_urls, export in (
+            ("notebooks/index.ipynb", True, "notebooks/index.md"),
+            ("notebooks/README.ipynb", False, "notebooks/index.md"),
+            ("notebooks/tutorial.ipynb", False, "notebooks/tutorial.md"),
+        ):
+            with self.subTest(source=source, directory_urls=directory_urls):
+                self.assertEqual(validator._export_path(source, directory_urls).as_posix(), export)
 
 
 if __name__ == "__main__":
