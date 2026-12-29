@@ -1,0 +1,16 @@
+{# Render the documented Khiops version without the theme's GitHub API requests. #}
+<a href="{{ config.repo_url }}" title="{{ lang.t('source') }}" class="md-source">
+  <div class="md-source__icon md-icon">
+    {% set icon = config.theme.icon.repo or "fontawesome/brands/git-alt" %}
+    {% include ".icons/" ~ icon ~ ".svg" %}
+  </div>
+  <div class="md-source__repository">
+    {{ config.repo_name }}
+    {% set khiops_version = config.extra.KHIOPS_VERSION %}
+    {% if khiops_version and khiops_version != "${KHIOPS_VERSION}" %}
+      <ul class="md-source__facts">
+        <li class="md-source__fact md-source__fact--version">{{ khiops_version | e }}</li>
+      </ul>
+    {% endif %}
+  </div>
+</a>

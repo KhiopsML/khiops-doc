@@ -27,11 +27,6 @@
   --md-code-font-family: var(--md-code-font);
 }
 
-/* Show only the release tag in the repository link. */
-.md-source__fact:not(.md-source__fact--version) {
-  display: none;
-}
-
 [data-md-component="announce"] .md-banner {
   background-color: var(--md-default-bg-color);
   background-color: color-mix(in srgb, var(--md-default-bg-color), #ff7900 9%);
