@@ -1,6 +1,3 @@
-/* Hide the latest release version from GitHub, as this is not compatible with
- * a multi-version site; see
- * https://github.com/squidfunk/mkdocs-material/issues/2481#issuecomment-804046887 */
 @font-face {
   font-family: "Inter";
   font-style: normal;
@@ -30,12 +27,9 @@
   --md-code-font-family: var(--md-code-font);
 }
 
-.md-source__fact {
+/* Show only the release tag in the repository link. */
+.md-source__fact:not(.md-source__fact--version) {
   display: none;
-}
-
-.md-source__fact:nth-child(1n+2)::before {
-  margin-left: 0;
 }
 
 .md-typeset table.dataframe,
