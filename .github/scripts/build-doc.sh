@@ -143,4 +143,11 @@ envsubst "${KHIOPS_VERSIONING_VARS}" \
 echo "=== Building site with Zensical in dir $(pwd) ==="
 uv run --frozen --no-sync zensical build --clean --strict
 
+# 8. Validate native Markdown artifacts before success/deploy.
+echo "=== Validating native Markdown artifacts ==="
+uv run --active --frozen --no-sync \
+  "${SCRIPT_DIR}/validate_llm_markdown.py" \
+  --site-dir site \
+  --config zensical.toml
+
 echo "=== Done - site built in ./site ==="

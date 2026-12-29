@@ -12,7 +12,7 @@ dependencies = [
   "mkdocs-material",
   "mkdocs-material",
   "pygments>=2,<3",
-  "zensical==0.0.51",
+  "zensical==0.0.67",
 ]
 
 [project.optional-dependencies]
