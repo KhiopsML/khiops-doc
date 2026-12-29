@@ -6,9 +6,8 @@
 
 # Other
 docs/advanced/notebooks/logs.log
-docs/tutorials/sourced-notebooks/st_results
-docs/tutorials/sourced-notebooks/mt_results
-docs/tutorials/notebooks/
+docs/tutorials/notebooks/st_results
+docs/tutorials/notebooks/mt_results
 docs/api-docs/python-api/api/
 site/*
 .cache

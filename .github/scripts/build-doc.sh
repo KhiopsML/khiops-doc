@@ -17,8 +17,7 @@ set -euo pipefail
 #   --khiops-gcs-driver-version VER   Khiops GCS driver version
 #   --khiops-s3-driver-version VER    Khiops S3 driver version
 #   --khiops-azure-driver-version VER Khiops Azure driver version
-#   --execute-tutorials               Execute khiops-doc's own tutorial
-#                                      notebooks (docs/tutorials/sourced-notebooks)
+#   --execute-tutorials               Temporarily unavailable (tutorial API migration)
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
 . "$SCRIPT_DIR/prepare-python-api-doc.sh"
@@ -33,7 +32,6 @@ KHIOPS_VIZ_VERSION=${KHIOPS_VIZ_VERSION:-}
 KHIOPS_GCS_DRIVER_VERSION=${KHIOPS_GCS_DRIVER_VERSION:-}
 KHIOPS_S3_DRIVER_VERSION=${KHIOPS_S3_DRIVER_VERSION:-}
 KHIOPS_AZURE_DRIVER_VERSION=${KHIOPS_AZURE_DRIVER_VERSION:-}
-EXECUTE_TUTORIALS="false"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -46,7 +44,9 @@ while [[ $# -gt 0 ]]; do
     --khiops-gcs-driver-version) KHIOPS_GCS_DRIVER_VERSION="$2"; shift 2 ;;
     --khiops-s3-driver-version) KHIOPS_S3_DRIVER_VERSION="$2"; shift 2 ;;
     --khiops-azure-driver-version) KHIOPS_AZURE_DRIVER_VERSION="$2"; shift 2 ;;
-    --execute-tutorials) EXECUTE_TUTORIALS="true"; shift ;;
+    --execute-tutorials)
+      echo "Error: tutorial execution is unavailable until the tutorial API migration. Build without --execute-tutorials to publish saved outputs." >&2
+      exit 1 ;;
     *) echo "Unknown option: $1"; exit 1 ;;
   esac
 done
@@ -59,13 +59,9 @@ KHIOPS_PYTHON_REF=${KHIOPS_PYTHON_REF:-$KHIOPS_PYTHON_VERSION}
 export PIP_NO_CACHE_DIR=1
 
 prepare_build() {
-  local extras=(--extra notebooks --extra pythonapi)
-  if [ "$EXECUTE_TUTORIALS" = true ]; then
-    extras+=(--extra tutorials)
-  fi
   echo "=== Installing documentation requirements ==="
   uv pip install "khiops-core==$KHIOPS_VERSION"
-  uv sync --frozen --inexact "${extras[@]}"
+  uv sync --frozen --inexact --extra notebooks --extra pythonapi
   install_python_reference "$1"
 }
 
@@ -82,7 +78,6 @@ cp -p zensical.toml "$BUILD_BACKUP_DIR/zensical.toml"
 
 cleanup() {
   echo "--- Cleaning up build workspace"
-  rm -rf ./khiops_samples docs/tutorials/notebooks
   clean_python_reference
   cp -p "$BUILD_BACKUP_DIR/zensical.toml" zensical.toml
   if [ -f "$BUILD_BACKUP_DIR/python-api.md" ]; then
@@ -100,23 +95,6 @@ fi
 
 PYTHON_SOURCE_DIR="$BUILD_BACKUP_DIR/khiops-python-src"
 measure_step dependencies-and-resolution prepare_build "$PYTHON_SOURCE_DIR"
-
-# Download khiops-samples for khiops-doc's own tutorial notebooks
-#    (only needed if they are actually executed)
-if [ "$EXECUTE_TUTORIALS" = "true" ]; then
-  echo "=== Downloading khiops-samples ${KHIOPS_SAMPLES_VERSION} ==="
-  rm -rf ./khiops_samples
-  wget -q -O khiops_samples.zip \
-    "https://github.com/KhiopsML/khiops-samples/releases/download/${KHIOPS_SAMPLES_VERSION}/khiops-samples-${KHIOPS_SAMPLES_VERSION}.zip"
-  mkdir -p ./khiops_samples && unzip -q khiops_samples.zip -d ./khiops_samples
-  rm -f khiops_samples.zip
-fi
-export KHIOPS_SAMPLES_DIR="$(pwd)/khiops_samples"
-export EXECUTE_KHIOPS_TUTORIALS="$EXECUTE_TUTORIALS"
-
-# Convert khiops-doc's own tutorial notebooks
-echo "=== Converting khiops-doc tutorial notebooks ==="
-measure_step site-notebooks uv run --frozen --no-sync python scripts/convert_notebooks.py
 
 measure_step python-api-import import_python_reference "$PYTHON_SOURCE_DIR"
 
@@ -148,6 +126,11 @@ envsubst "${KHIOPS_VERSIONING_VARS}" \
 # Build the whole site with Zensical
 echo "=== Building site with Zensical in dir $(pwd) ==="
 measure_step zensical uv run --frozen --no-sync zensical build --clean --strict
+
+# Preserve the old download URLs without adding duplicate sources under docs/.
+legacy_downloads=site/tutorials/sourced-notebooks
+mkdir -p "$legacy_downloads"
+cp docs/tutorials/notebooks/*.ipynb "$legacy_downloads/"
 
 # Validate native Markdown artifacts before success/deploy.
 echo "=== Validating native Markdown artifacts ==="

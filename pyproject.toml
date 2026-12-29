@@ -15,9 +15,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pre-commit"]
-notebooks = ["ipykernel", "nbconvert"]
+notebooks = ["ipykernel", "jupytext", "nbconvert"]
 pythonapi = ["mkdocstrings[python]"]
-tutorials = ["matplotlib", "pycaret", "seaborn"]
 
 [tool.uv]
 package = false

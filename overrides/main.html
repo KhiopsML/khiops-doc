@@ -6,3 +6,15 @@
     <strong>Click here for the last legacy 10.x version {{ config.extra.KHIOPS_OTHER_VERSION }}.</strong>
   </a>
 {% endblock %} #}
+
+{% block content %}
+  {% if page.nb_url is defined %}
+    <div class="khiops-notebook-download">
+      <a href="{{ page.nb_url }}" download>
+        <span class="twemoji" aria-hidden="true">{% include ".icons/material/download.svg" %}</span>
+        Download source notebook
+      </a>
+    </div>
+  {% endif %}
+  {{ super() }}
+{% endblock %}

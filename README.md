@@ -17,8 +17,7 @@ needed, and checked, when the Khiops Visualization version has to be resolved):
 - `git`;
 - `envsubst` (provided by `gettext`);
 - `curl`, only to resolve the Khiops Visualization version when it is neither
-  passed on the command line nor set in `environment.env`;
-- `wget` and `unzip`, only with `--execute-tutorials`.
+  passed on the command line nor set in `environment.env`.
 
 The script creates its own Python 3.14 virtual environment (`uv` downloads
 Python if needed) and warns if the installed `uv` differs from the version
@@ -54,20 +53,17 @@ environment closest to the CI.
 
    ```cmd
    "C:\Program Files\Git\bin\bash.exe" -c "command -v git curl envsubst uv"
-   "C:\Program Files\Git\bin\bash.exe" -c "command -v wget unzip"
    ```
 
    Each command prints the location of every tool it finds; a tool that is not
-   printed is missing. `wget` and `unzip` are only needed with
-   `--execute-tutorials`.
+   printed is missing.
 
-   Git Bash does not provide `wget` or `unzip`, and may not provide `envsubst`.
-   Install the missing ones with a Windows package manager and make sure they
-   are on the Windows `PATH`, which Git Bash inherits. For example, with
-   [Scoop](https://scoop.sh/):
+   If `envsubst` is missing, install `gettext` with a Windows package manager
+   and make sure it is on the Windows `PATH`, which Git Bash inherits. For
+   example, with [Scoop](https://scoop.sh/):
 
    ```cmd
-   scoop install wget unzip gettext
+   scoop install gettext
    ```
 
 6. Run the build from a Command Prompt at the repository root, calling Git Bash
@@ -98,7 +94,7 @@ installation of `uv` and of the build dependencies; it does not use the Windows
 `uv.exe` installation. For example, on Ubuntu:
 
 ```bash
-sudo apt-get install git curl gettext-base wget unzip
+sudo apt-get install git curl gettext-base
 ```
 
 Clone this repository inside the WSL file system (for example under `~/`),
@@ -158,10 +154,6 @@ defaults:
 Values already exported in your shell are ignored. Only `environment.env` and the
 command line are used.
 
-A `khiops-samples` release passed on the command line that differs from the one
-in `environment.env` may not be compatible with older tutorials or Python
-versions.
-
 Core and Python release versions can differ. The Python source ref must provide
 the Markdown API reference and examples under `doc/site/`. The build reports an
 error for incompatible refs. For a local preview using the documentation sources
@@ -195,10 +187,9 @@ and builds the whole site with Zensical into `./site`. The script uses a separat
 removed automatically when it exits; your normal `.venv` is left untouched.
 
 During the build, version values are substituted into a temporary copy of
-`zensical.toml`, and imported or generated files are written under
-`docs/api-docs/python-api/` and `docs/tutorials/notebooks/`. The config is restored
-and those build files are removed on exit. The guides under **How to** are
-maintained here.
+`zensical.toml`, and imported files are written under `docs/api-docs/python-api/`.
+The config is restored and those build files are removed on exit. Zensical
+publishes the tracked tutorial notebooks directly from `docs/tutorials/notebooks/`.
 
 Use `--local-khiops-python DIR` to clone a local `khiops-python` Git repository
 instead of the GitHub one. Commits that have not been pushed can be used, but
@@ -213,10 +204,10 @@ otherwise, the default is the value read from `environment.env`:
 - `--local-khiops-python DIR` - build from a local `khiops-python` Git repository
 - `--khiops-python-version VER` - Khiops Python version to document in the built site
 - `--khiops-python-ref REF` - `khiops-python` Git ref (tag, branch or commit) to build from, in the GitHub or the local repository (default: `KHIOPS_PYTHON_REF` in `environment.env`, otherwise the Khiops Python version)
-- `--khiops-samples-version VER` - published `khiops-samples` release used when executing the site's notebooks; branch names such as `main` are not release archives
+- `--khiops-samples-version VER` - published `khiops-samples` release linked from the site; branch names such as `main` are not release archives
 - `--khiops-viz-version VER` - Khiops Visualization version (default: `KHIOPS_VIZ_VERSION` in `environment.env`, otherwise the latest GitHub release)
 - `--khiops-gcs-driver-version VER`, `--khiops-s3-driver-version VER`, `--khiops-azure-driver-version VER` - driver versions displayed/linked on the site
-- `--execute-tutorials` - also execute khiops-doc's own tutorial notebooks (`docs/tutorials/sourced-notebooks/`)
+- `--execute-tutorials` - temporarily unavailable while the tutorial API is migrated; the build displays saved outputs
 - `--serve` - after the build, serve the built `./site` on http://127.0.0.1:8000/ (no live reload; rebuild to see changes). Stop it with Ctrl+C.
 
 The editorial introduction to `llms.txt` links directly to the KNI tutorial
@@ -281,7 +272,8 @@ It does not check:
 - other index links or external URLs;
 - links or fragments inside exported pages.
 
-When a new Markdown source is reported as unclassified, update `zensical.toml`:
+When a new Markdown source or published notebook is reported as unclassified,
+update `zensical.toml`:
 add its path or a matching selector to a section under
 `[plugins.llmstxt.sections]`, or intentionally exclude it under
 `[extra.llmstxt].excluded_sources`.
@@ -290,14 +282,14 @@ exclusions together when the intended export set changes.
 
 ### Editing Tutorial Notebooks
 
-- Edit source notebooks in `docs/tutorials/sourced-notebooks/` (`.ipynb` files).
-- Generated Markdown pages are written to `docs/tutorials/notebooks/` by the converter (a local build removes this directory when it ends).
-- After changing a source notebook, regenerate pages with the following command
-  (this requires the Python development environment described in Setup):
-
-```bash
-uv run python scripts/convert_notebooks.py
-```
+- Edit the `.ipynb` sources in `docs/tutorials/notebooks/` and save the outputs
+  you want to publish. Preview with `./local-build.sh --serve`.
+- Zensical publishes the HTML pages and Markdown exports directly from those
+  sources. Each page links to its source, and the build also copies the same
+  file to the legacy `/tutorials/sourced-notebooks/` download URL.
+- If a build with the previous converter left generated Markdown files or
+  `*_files` directories in `docs/tutorials/notebooks/`, move them out before
+  building the native pages.
 
 ### Editing Discussion Topics
 
@@ -422,17 +414,16 @@ Only a single version of the site is built and deployed.
 
 ### CI/CD Usage
 
-The CI builds pull requests that change at least one non-Markdown file. Pull
-requests that change only Markdown files do not trigger it. The build uploads
-the site as an artifact without deploying it, executing the optional tutorials,
-or checking links.
+The CI builds pull requests that change a tutorial `.ipynb` or a non-Markdown file
+outside `docs/`. The build uploads the site as an artifact without deploying it
+or checking links. Tutorial pages display saved notebook outputs.
 
 The CI/CD can also be launched manually from the GitHub interface, without a
 pull request.
 
 The CI/CD supports the following `workflow_dispatch` inputs, all with sensible defaults:
 
-- `execute-khiops-tutorials` (boolean, default `false`) - also execute khiops-doc's own tutorial notebooks
+- `execute-khiops-tutorials` (boolean, default `false`) - leave disabled until the tutorial API migration; requesting execution fails the build with an explanation
 - `deploy-gh-pages` (boolean, default `false`) - deploy the built site to GH Pages
 - `check-links` (boolean, default `false`) - check the built site for broken links
 
